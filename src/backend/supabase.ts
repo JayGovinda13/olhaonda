@@ -404,6 +404,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         const { error } = await sb.rpc('admin_dismiss_report', { p_id: id })
         if (error) throw new Error(error.message)
       },
+      async nominateModerator(email) {
+        const { data, error } = await sb.rpc('admin_nominate_moderator', { p_email: email })
+        if (error) throw new Error(error.message)
+        return data === 'promovido' ? 'promovido' : 'pendente'
+      },
+      async cancelNomination(email) {
+        const { error } = await sb.rpc('admin_cancel_nomination', { p_email: email })
+        if (error) throw new Error(error.message)
+      },
       async setRole(userId, role) {
         const { error } = await sb.rpc('admin_set_role', { target: userId, new_role: role })
         if (error) throw new Error(error.message)

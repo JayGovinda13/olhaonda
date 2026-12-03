@@ -36,6 +36,7 @@ type DB = {
   /** contas suspensas, denúncias e registro das ações da moderação (tela de administração) */
   suspended?: Record<string, true>
   reports?: AdminReport[]
+  nominations?: string[]
   /** conta que pediu "esqueci a senha" (na demonstração não há e-mail: o link abre a tela direto) */
   recoveryFor?: string
   audit?: AdminOverview['audit']
@@ -529,7 +530,7 @@ export const demoBackend: Backend = {
         favorites: Object.values(db.favorites).filter((l) => l.length).length,
         openReports: reports.length,
       }
-      return delay({ stats, users, reports, recent, topSpots, audit: db.audit ?? [] })
+      return delay({ stats, users, nominations: db.nominations ?? [], reports, recent, topSpots, audit: db.audit ?? [] })
     },
     async deleteContent(kind, id) {
       const me = requireMe()
@@ -554,6 +555,24 @@ export const demoBackend: Backend = {
       const me = requireMe()
       db.reports = (db.reports ?? []).filter((r) => r.id !== id)
       db.audit = [{ at: iso(), action: 'dispensou' as const, admin: me.name, target: null }, ...(db.audit ?? [])].slice(0, 30)
+      save()
+    },
+    async nominateModerator(email) {
+      const me = requireMe()
+      const mail = email.trim().toLowerCase()
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) throw new Error('Escreva um e-mail válido.')
+      const u = db.users.find((x) => x.email === mail)
+      db.audit = [{ at: iso(), action: 'promoveu' as const, admin: me.name, target: u?.profile.name ?? null }, ...(db.audit ?? [])].slice(0, 30)
+      if (u) {
+        save()
+        return 'promovido' as const
+      }
+      db.nominations = [...new Set([mail, ...(db.nominations ?? [])])]
+      save()
+      return 'pendente' as const
+    },
+    async cancelNomination(email) {
+      db.nominations = (db.nominations ?? []).filter((m) => m !== email.trim().toLowerCase())
       save()
     },
     async setRole(userId, role) {

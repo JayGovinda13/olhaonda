@@ -102,7 +102,7 @@ function AdminPanel() {
           {tab === 'resumo' && <Summary data={data} go={setTab} />}
           {tab === 'denuncias' && <Reports reports={data.reports} act={act} />}
           {tab === 'mensagens' && <Messages items={data.recent} act={act} />}
-          {tab === 'pessoas' && <People users={data.users} act={act} reload={load} isAdmin={Boolean(user?.isAdmin)} />}
+          {tab === 'pessoas' && <People users={data.users} nominations={data.nominations} act={act} reload={load} isAdmin={Boolean(user?.isAdmin)} />}
           {tab === 'historico' && <History audit={data.audit} />}
           <Button onClick={() => void load()} sx={{ alignSelf: 'flex-start' }}>
             Atualizar
@@ -282,7 +282,7 @@ function Messages({ items, act }: { items: AdminContent[]; act: (fn: () => Promi
   )
 }
 
-function People({ users, act, reload, isAdmin }: { users: AdminUser[]; act: (fn: () => Promise<void>) => Promise<void>; reload: () => Promise<void>; isAdmin: boolean }) {
+function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser[]; nominations: string[]; act: (fn: () => Promise<void>) => Promise<void>; reload: () => Promise<void>; isAdmin: boolean }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<AdminUser | null>(null)
@@ -296,6 +296,7 @@ function People({ users, act, reload, isAdmin }: { users: AdminUser[]; act: (fn:
 
   return (
     <Stack spacing={1.5}>
+      {isAdmin && <Nominate nominations={nominations} act={act} />}
       <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap', rowGap: 0.75 }}>
         {(
           [
@@ -393,6 +394,71 @@ function People({ users, act, reload, isAdmin }: { users: AdminUser[]; act: (fn:
         />
       )}
     </Stack>
+  )
+}
+
+/** Nomear moderador pelo e-mail (vale na hora se a pessoa já tem conta; senão, quando ela criar a conta e confirmar o e-mail). */
+function Nominate({ nominations, act }: { nominations: string[]; act: (fn: () => Promise<void>) => Promise<void> }) {
+  const [email, setEmail] = useState('')
+  const [msg, setMsg] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const submit = async () => {
+    setBusy(true)
+    setErr(null)
+    setMsg(null)
+    try {
+      const result = await backend.admin.nominateModerator(email)
+      await act(async () => {}) // só recarrega a lista
+      setMsg(result === 'promovido' ? 'Pronto: essa pessoa já é moderadora.' : 'Nomeação guardada: ela vira moderadora quando criar a conta e confirmar o e-mail.')
+      setEmail('')
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Não foi possível nomear.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Paper sx={{ p: 2 }}>
+      <Typography sx={{ fontWeight: 800 }}>Nomear moderador</Typography>
+      <Typography variant="body2" sx={{ opacity: 0.7, mb: 1.25 }}>
+        Escreva o e-mail da pessoa. Se ela já tem conta, vira moderadora agora; se não tem, a nomeação fica guardada e vale quando ela criar a conta e confirmar o e-mail.
+        Moderadores tratam denúncias, apagam mensagens e suspendem contas, mas não veem e-mails.
+      </Typography>
+      {err && (
+        <Alert severity="error" sx={{ mb: 1 }}>
+          {err}
+        </Alert>
+      )}
+      {msg && (
+        <Alert severity="success" onClose={() => setMsg(null)} sx={{ mb: 1 }}>
+          {msg}
+        </Alert>
+      )}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+        <TextField size="small" type="email" label="E-mail da pessoa" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth />
+        <Button variant="contained" disabled={busy || !email.includes('@')} onClick={() => void submit()} sx={{ whiteSpace: 'nowrap' }}>
+          Nomear moderador
+        </Button>
+      </Stack>
+      {nominations.length > 0 && (
+        <Stack spacing={0.5} sx={{ mt: 1.5 }}>
+          <Typography variant="caption" sx={{ opacity: 0.65 }}>
+            Esperando criar a conta:
+          </Typography>
+          {nominations.map((m) => (
+            <Stack key={m} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography variant="body2" sx={{ flex: 1, wordBreak: 'break-all' }}>
+                {m}
+              </Typography>
+              <Button size="small" color="warning" onClick={() => void act(() => backend.admin.cancelNomination(m))}>
+                Cancelar
+              </Button>
+            </Stack>
+          ))}
+        </Stack>
+      )}
+    </Paper>
   )
 }
 

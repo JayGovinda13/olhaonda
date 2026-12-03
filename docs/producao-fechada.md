@@ -42,7 +42,8 @@ Proteções: limite de 8 mensagens a cada 10 minutos por pessoa (a moderação n
 O que aparece em público é o nome e o apelido de quem escreve (o cadastro avisa). O resto do perfil continua restrito.
 
 **Moderadores** (migration `20261204010000_moderadores.sql`): quem tem o papel moderador entra em `/admin` (aparece como "Moderação") e trata denúncias, apaga mensagens e suspende contas comuns. Não vê e-mails e não edita
-perfis, não muda papéis nem remove contas: isso é só do administrador. Para promover alguém: `/admin` → Pessoas → Tornar moderador.
+perfis, não muda papéis nem remove contas: isso é só do administrador. Para nomear: `/admin` → Pessoas → **Nomear moderador**, com o e-mail da pessoa (migration `20261205000000_nomear_moderador.sql`). Se ela já tem conta, vira moderadora na hora; se não tem, a nomeação fica guardada
+e vale quando ela criar a conta **e confirmar o e-mail** (ninguém vira moderador só por digitar o e-mail de outra pessoa). Também dá para usar o botão "Tornar moderador" na lista de pessoas.
 Se aparecer onda de spam no cadastro, ative o CAPTCHA do Supabase (Authentication → Attack Protection → Enable CAPTCHA protection).
 
 ## Agendamento dos avisos (a cada 3 horas, no minuto certo)

@@ -86,6 +86,8 @@ export type AdminAction = 'liberou' | 'bloqueou' | 'editou' | 'apagou' | 'dispen
 export type AdminOverview = {
   stats: AdminStats
   users: AdminUser[]
+  /** e-mails nomeados moderadores que ainda não criaram a conta (só o administrador vê) */
+  nominations: string[]
   reports: AdminReport[]
   recent: AdminContent[]
   /** picos mais favoritados (só totais), do maior para o menor */
@@ -291,6 +293,9 @@ export interface Backend {
     deleteContent(kind: 'thread' | 'post', id: string): Promise<void>
     /** Fecha uma denúncia sem apagar nada. */
     dismissReport(id: number): Promise<void>
+    /** Nomeia moderador pelo e-mail: 'promovido' se já tem conta, 'pendente' se vale quando criar a conta. */
+    nominateModerator(email: string): Promise<'promovido' | 'pendente'>
+    cancelNomination(email: string): Promise<void>
     /** Torna a pessoa moderadora ou volta a usuária. */
     setRole(userId: string, role: 'user' | 'moderator'): Promise<void>
     /** Remove a conta e tudo o que a pessoa escreveu. */
