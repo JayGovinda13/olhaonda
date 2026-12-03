@@ -7,6 +7,7 @@ import { AdSlot } from '../components/AdSlot'
 import { DayStrip } from '../components/DayStrip'
 import { HourlyChart } from '../components/HourlyChart'
 import { NowPanel } from '../components/NowPanel'
+import { SpotAbout } from '../components/SpotAbout'
 import { SpotCommunity } from '../components/SpotCommunity'
 import { HAS_COMMUNITY } from '../config/env'
 import { FavoriteButton } from '../components/community/FavoriteButton'
@@ -143,6 +144,8 @@ export default function ForecastPage() {
           </Box>
         </>
       )}
+
+      <SpotAbout spot={spot} />
 
       {HAS_COMMUNITY && user?.approved && <SpotCommunity spot={spot} />}
     </Stack>

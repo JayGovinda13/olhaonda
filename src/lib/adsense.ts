@@ -1,6 +1,13 @@
 import { ADSENSE_CLIENT } from '../config/ads'
 import type { Consent } from './consent'
 
+/**
+ * Só estas páginas têm conteúdo próprio de verdade (previsão do pico e guias) e podem mostrar anúncios.
+ * Home (escolha do pico), cadastro, entrada, fórum fechado, perfil, admin, erros e avisos NUNCA têm anúncio:
+ * o AdSense não permite anúncios em telas sem conteúdo do editor, de navegação ou de fluxo.
+ */
+export const adsAllowed = (pathname: string) => /^\/(pico\/[^/]+|guia(\/[^/]+)?)\/?$/.test(pathname)
+
 type AdsQueue = unknown[] & { requestNonPersonalizedAds?: number }
 
 let adsenseLoaded = false

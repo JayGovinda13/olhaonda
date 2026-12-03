@@ -4,7 +4,6 @@ import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'r
 import { Link as RouterLink, useParams } from 'react-router'
 import { useAuth } from '../../auth/context'
 import { backend, FORUM_CATEGORIES, type Post, type Thread } from '../../backend'
-import { AdSlot } from '../../components/AdSlot'
 import { MentionField } from '../../components/community/MentionField'
 import { MentionText } from '../../components/community/MentionText'
 import { LogoMark } from '../../components/Logo'
@@ -257,7 +256,7 @@ export default function ThreadPage() {
         )}
       </Paper>
 
-      {current?.posts.map((p, i) => (
+      {current?.posts.map((p) => (
         <Fragment key={p.id}>
           <Paper sx={{ p: { xs: 2.5, sm: 3 } }}>
             <Message
@@ -272,7 +271,6 @@ export default function ThreadPage() {
               editor={editing === p.id ? <EditBox value={draft} onChange={setDraft} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} busy={busy} label="Texto da resposta" /> : undefined}
             />
           </Paper>
-          {i === 2 && <AdSlot format="inline" seed={i} />}
         </Fragment>
       ))}
 

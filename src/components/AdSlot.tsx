@@ -1,8 +1,9 @@
 import { Box, Link, Typography } from '@mui/material'
 import { Megaphone } from 'iconoir-react'
 import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router'
 import { ADSENSE_CLIENT } from '../config/ads'
-import { loadAdsense } from '../lib/adsense'
+import { adsAllowed, loadAdsense } from '../lib/adsense'
 import { useConsent } from '../lib/consent'
 import { alpha, brand } from '../theme'
 
@@ -37,7 +38,13 @@ const SIZE: Record<AdFormat, { minHeight: { xs: number; md: number }; label: str
 
 const CONTACT = (import.meta.env.VITE_ADS_CONTACT as string | undefined) ?? 'mailto:anuncie@olhaonda.com'
 
-export function AdSlot({ format = 'leaderboard', seed = 0 }: { format?: AdFormat; seed?: number }) {
+export function AdSlot(props: { format?: AdFormat; seed?: number }) {
+  const { pathname } = useLocation()
+  // sem conteúdo do editor na tela, sem anúncio (política do AdSense)
+  return adsAllowed(pathname) ? <AdSlotInner {...props} /> : null
+}
+
+function AdSlotInner({ format = 'leaderboard', seed = 0 }: { format?: AdFormat; seed?: number }) {
   const house = HOUSE_ADS[format]
   const slot = ADSENSE_SLOTS[format]
   const insRef = useRef<HTMLModElement>(null)

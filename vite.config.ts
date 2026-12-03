@@ -58,9 +58,12 @@ function seo(mode: string, siteUrl: string): Plugin {
         server: { middlewareMode: true, hmr: false, ws: false },
       })
       let ids: string[] = []
+      let guia: string[] = []
       try {
         const mod = (await server.ssrLoadModule('/src/data/spots.ts')) as { SPOTS: { id: string }[] }
         ids = mod.SPOTS.map((s) => s.id)
+        const g = (await server.ssrLoadModule('/src/content/guia.ts')) as { GUIA_SLUGS: string[] }
+        guia = g.GUIA_SLUGS
       } finally {
         await server.close()
       }
@@ -70,6 +73,8 @@ function seo(mode: string, siteUrl: string): Plugin {
       const urls = [
         url('/', 'daily', '1.0'),
         ...ids.map((id) => url(`/pico/${id}`, 'hourly', '0.8')),
+        url('/guia', 'monthly', '0.7'),
+        ...guia.map((slug) => url(`/guia/${slug}`, 'monthly', '0.7')),
         url('/sobre', 'monthly', '0.4'),
         url('/privacidade', 'yearly', '0.2'),
       ]

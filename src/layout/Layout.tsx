@@ -1,17 +1,34 @@
 import { Alert, Box, Container, Link, Skeleton, Stack, Typography } from '@mui/material'
-import { Suspense } from 'react'
-import { Link as RouterLink, Outlet, ScrollRestoration } from 'react-router'
+import { Suspense, useEffect } from 'react'
+import { Link as RouterLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useAuth } from '../auth/context'
 import { backend } from '../backend'
 import { APP_ENV, FEATURES, HAS_COMMUNITY } from '../config/env'
-import { AdSlot } from '../components/AdSlot'
 import { ConsentBanner } from '../components/ConsentBanner'
 import { Header } from '../components/Header'
 import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
+/** Só estas páginas têm conteúdo próprio para os buscadores; o resto (conta, fórum fechado, admin, avisos) fica fora do índice. */
+const INDEXABLE = /^\/($|pico\/[^/]+\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|privacidade\/?$)/
+
 export function Layout() {
   const { user } = useAuth()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    let m = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-oo]')
+    if (INDEXABLE.test(pathname)) {
+      m?.remove()
+      return
+    }
+    if (!m) {
+      m = document.createElement('meta')
+      m.name = 'robots'
+      m.dataset.oo = '1'
+      document.head.appendChild(m)
+    }
+    m.content = 'noindex, nofollow'
+  }, [pathname])
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {APP_ENV !== 'production' && (
@@ -47,9 +64,6 @@ export function Layout() {
         >
           <Outlet />
         </Suspense>
-        <Box sx={{ mt: 4 }}>
-          <AdSlot format="leaderboard" seed={1} />
-        </Box>
       </Container>
 
       <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider' }}>
@@ -75,6 +89,9 @@ export function Layout() {
             )}
             <Link href="https://www.instagram.com/olhaonda_/" target="_blank" rel="noopener" color="inherit" variant="body2">
               Instagram
+            </Link>
+            <Link component={RouterLink} to="/guia" color="inherit" variant="body2">
+              Guia
             </Link>
             <Link component={RouterLink} to="/sobre" color="inherit" variant="body2">
               Sobre e contato

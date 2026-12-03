@@ -1,0 +1,54 @@
+import { Box, Button, ButtonBase, Paper, Stack, Typography } from '@mui/material'
+import { ArrowRight } from 'iconoir-react'
+import { Link as RouterLink } from 'react-router'
+import { GUIA } from '../content/guia'
+import { usePageMeta } from '../lib/meta'
+import { alpha, brand } from '../theme'
+
+/** Guia do OlhaOnda: índice dos artigos sobre como ler a previsão de ondas. */
+export default function GuiaPage() {
+  usePageMeta({
+    title: 'Guia da previsão de ondas · OlhaOnda',
+    description: 'Aprenda a ler a previsão de ondas: swell, período, direção, altura na arrebentação, vento terral e maral, maré e a força da onda em kJ.',
+    path: '/guia',
+  })
+  return (
+    <Stack spacing={3} sx={{ maxWidth: 820, mx: 'auto' }}>
+      <Box>
+        <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 30, md: 38 } }}>
+          Guia da previsão de ondas
+        </Typography>
+        <Typography sx={{ mt: 1, opacity: 0.8 }}>
+          Artigos curtos para ler a previsão com mais confiança: o que são swell e período, como a altura da onda no pico é calculada, o que o vento e a maré
+          mudam e como interpretar a força da onda. Escritos para quem pega onda.
+        </Typography>
+      </Box>
+      <Stack spacing={1.5}>
+        {GUIA.map((a) => (
+          <Paper key={a.slug} component="article" sx={{ p: 0, overflow: 'hidden' }}>
+            <ButtonBase
+              component={RouterLink}
+              to={`/guia/${a.slug}`}
+              sx={{ display: 'flex', width: '100%', textAlign: 'left', alignItems: 'center', gap: 2, p: { xs: 2, sm: 2.5 }, '&:hover': { bgcolor: alpha(brand.plum, 0.05) } }}
+            >
+              <Box sx={{ flex: 1 }}>
+                <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
+                  {a.title}
+                </Typography>
+                <Typography variant="body2" sx={{ opacity: 0.75, mt: 0.5 }}>
+                  {a.description}
+                </Typography>
+              </Box>
+              <ArrowRight width={20} height={20} />
+            </ButtonBase>
+          </Paper>
+        ))}
+      </Stack>
+      <Box>
+        <Button component={RouterLink} to="/" variant="contained" sx={{ borderRadius: 99 }}>
+          Ver a previsão do meu pico
+        </Button>
+      </Box>
+    </Stack>
+  )
+}

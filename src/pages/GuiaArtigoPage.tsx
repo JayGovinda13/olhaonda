@@ -1,0 +1,80 @@
+import { Box, Button, Link, Paper, Stack, Typography } from '@mui/material'
+import { Fragment } from 'react'
+import { Link as RouterLink, Navigate, useParams } from 'react-router'
+import { AdSlot } from '../components/AdSlot'
+import { GUIA } from '../content/guia'
+import { usePageMeta } from '../lib/meta'
+
+/** Um artigo do guia. Texto próprio; os anúncios (quando há) entram entre as seções, nunca antes do conteúdo. */
+export default function GuiaArtigoPage() {
+  const { slug = '' } = useParams()
+  const article = GUIA.find((a) => a.slug === slug)
+  usePageMeta({
+    title: article ? `${article.title} · OlhaOnda` : 'Guia · OlhaOnda',
+    description: article?.description ?? 'Guia da previsão de ondas do OlhaOnda.',
+    path: `/guia/${slug}`,
+  })
+  if (!article) return <Navigate to="/guia" replace />
+
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 820, mx: 'auto' }}>
+      <Box>
+        <Link component={RouterLink} to="/guia" variant="body2" sx={{ fontWeight: 700 }}>
+          ← Guia da previsão de ondas
+        </Link>
+      </Box>
+      <Paper component="article" sx={{ p: { xs: 2.5, sm: 4 } }}>
+        <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 28, md: 36 }, mb: 2, overflowWrap: 'anywhere' }}>
+          {article.title}
+        </Typography>
+        <Typography sx={{ fontSize: 18, opacity: 0.88, mb: 3 }}>{article.intro}</Typography>
+        <Stack spacing={3}>
+          {article.sections.map((s, i) => (
+            <Fragment key={s.h}>
+              <Box component="section" sx={{ '& p': { mb: 1.5 }, '& ul': { pl: 3, m: 0 }, '& li': { mb: 0.75 } }}>
+                <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
+                  {s.h}
+                </Typography>
+                {s.p?.map((t) => (
+                  <Typography key={t} sx={{ opacity: 0.9 }}>
+                    {t}
+                  </Typography>
+                ))}
+                {s.list && (
+                  <Typography component="ul" sx={{ opacity: 0.9 }}>
+                    {s.list.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </Typography>
+                )}
+              </Box>
+              {i === 1 && article.sections.length > 3 && <AdSlot format="inline" seed={i} />}
+            </Fragment>
+          ))}
+        </Stack>
+      </Paper>
+      <Paper sx={{ p: { xs: 2.5, sm: 3 } }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
+          Para ler em seguida
+        </Typography>
+        <Stack component="ul" sx={{ pl: 3, mt: 1, mb: 0 }} spacing={0.5}>
+          {article.related.map((r) => {
+            const rel = GUIA.find((a) => a.slug === r)
+            return (
+              rel && (
+                <li key={r}>
+                  <Link component={RouterLink} to={`/guia/${r}`} sx={{ fontWeight: 700 }}>
+                    {rel.title}
+                  </Link>
+                </li>
+              )
+            )
+          })}
+        </Stack>
+        <Button component={RouterLink} to="/" variant="contained" sx={{ mt: 2, borderRadius: 99 }}>
+          Ver a previsão do meu pico
+        </Button>
+      </Paper>
+    </Stack>
+  )
+}
