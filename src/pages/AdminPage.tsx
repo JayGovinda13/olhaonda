@@ -26,12 +26,13 @@ const ACTION: Record<AdminAction, string> = {
 export default function AdminPage() {
   const { user, ready } = useAuth()
   usePageMeta({ title: 'Administração · OlhaOnda', description: 'Moderação do fórum e das contas.', path: '/admin' })
-  if (ready && !user?.isAdmin) return <Navigate to="/" replace />
+  if (ready && !(user?.isAdmin || user?.isModerator)) return <Navigate to="/" replace />
   if (!user) return null
   return <AdminPanel />
 }
 
 function AdminPanel() {
+  const { user } = useAuth()
   const [data, setData] = useState<AdminOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<TabKey>('resumo')
@@ -74,9 +75,11 @@ function AdminPanel() {
     <Stack spacing={2.5} sx={{ maxWidth: 900, mx: 'auto' }}>
       <Box>
         <Typography variant="h4" component="h1">
-          Administração
+          {user?.isAdmin ? 'Administração' : 'Moderação'}
         </Typography>
-        <Typography sx={{ opacity: 0.75 }}>Qualquer pessoa pode criar conta. Aqui você acompanha a comunidade, trata as denúncias e remove o que não deve ficar.</Typography>
+        <Typography sx={{ opacity: 0.75 }}>
+          {user?.isAdmin ? 'Qualquer pessoa pode criar conta. Aqui você acompanha a comunidade, trata as denúncias e remove o que não deve ficar.' : 'Moderação do fórum: trate as denúncias, apague o que quebra as regras e suspenda contas.'}
+        </Typography>
       </Box>
 
       {error && (
@@ -99,7 +102,7 @@ function AdminPanel() {
           {tab === 'resumo' && <Summary data={data} go={setTab} />}
           {tab === 'denuncias' && <Reports reports={data.reports} act={act} />}
           {tab === 'mensagens' && <Messages items={data.recent} act={act} />}
-          {tab === 'pessoas' && <People users={data.users} act={act} reload={load} />}
+          {tab === 'pessoas' && <People users={data.users} act={act} reload={load} isAdmin={Boolean(user?.isAdmin)} />}
           {tab === 'historico' && <History audit={data.audit} />}
           <Button onClick={() => void load()} sx={{ alignSelf: 'flex-start' }}>
             Atualizar
@@ -279,7 +282,7 @@ function Messages({ items, act }: { items: AdminContent[]; act: (fn: () => Promi
   )
 }
 
-function People({ users, act, reload }: { users: AdminUser[]; act: (fn: () => Promise<void>) => Promise<void>; reload: () => Promise<void> }) {
+function People({ users, act, reload, isAdmin }: { users: AdminUser[]; act: (fn: () => Promise<void>) => Promise<void>; reload: () => Promise<void>; isAdmin: boolean }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<AdminUser | null>(null)
@@ -336,10 +339,12 @@ function People({ users, act, reload }: { users: AdminUser[]; act: (fn: () => Pr
               </Typography>
             </Box>
             {staff && <Chip size="small" label={u.role === 'admin' ? 'Administrador' : 'Moderador'} sx={{ bgcolor: alpha(brand.plum, 0.12), fontWeight: 700 }} />}
-            <IconButton size="small" aria-label={`Editar ${u.name}`} onClick={() => setEditing(u)}>
-              <EditPencil width={18} height={18} />
-            </IconButton>
-            {u.role !== 'admin' && (
+            {isAdmin && (
+              <IconButton size="small" aria-label={`Editar ${u.name}`} onClick={() => setEditing(u)}>
+                <EditPencil width={18} height={18} />
+              </IconButton>
+            )}
+            {u.role === 'user' && (
               <>
                 <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                   <Typography variant="body2" sx={{ fontWeight: 700, opacity: 0.8 }}>
@@ -355,6 +360,10 @@ function People({ users, act, reload }: { users: AdminUser[]; act: (fn: () => Pr
                     slotProps={{ input: { 'aria-label': `Conta ativa de ${u.name}` } }}
                   />
                 </Stack>
+              </>
+            )}
+            {isAdmin && u.role !== 'admin' && (
+              <>
                 <Button size="small" onClick={() => void act(() => backend.admin.setRole(u.id, u.role === 'moderator' ? 'user' : 'moderator'))}>
                   {u.role === 'moderator' ? 'Tirar moderação' : 'Tornar moderador'}
                 </Button>

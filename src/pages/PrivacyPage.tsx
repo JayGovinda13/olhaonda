@@ -79,7 +79,7 @@ export default function PrivacyPage() {
             {HAS_COMMUNITY && (
               <li>
                 <b>Uso da conta</b>: seus picos favoritos e condições preferidas, os avisos que enviamos a você
-                {FEATURES.forum ? ', e o que você publica no fórum (tópicos e respostas, visíveis para os outros integrantes)' : ''}.
+                {FEATURES.forum ? ', e o que você publica no fórum (tópicos e respostas, com o seu nome e apelido, visíveis para qualquer pessoa, mesmo sem conta, e que podem aparecer em buscadores como o Google)' : ''}.
                 {FEATURES.photos ? ' Pagamentos de fotos são processados pelo Mercado Pago; não vemos dados do seu cartão.' : ''}
               </li>
             )}
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
         {HAS_COMMUNITY && (
           <Section title="Para que usamos e em que base legal">
             <ul>
-              <li>Criar e manter a sua conta, liberar o acesso e mostrar o fórum: execução do serviço que você pediu e o seu consentimento (aceite no cadastro).</li>
+              <li>Criar e manter a sua conta e mostrar as suas mensagens no fórum: execução do serviço que você pediu e o seu consentimento (aceite no cadastro).</li>
               <li>Avisar quando a previsão combinar com o seu gosto: o seu consentimento, que você retira desligando o aviso do pico ou pausando na conta.</li>
               <li>Segurança, moderação e prevenção a abusos: legítimo interesse.</li>
               <li>Não vendemos seus dados e não usamos o conteúdo da conta para anúncios.</li>

@@ -73,6 +73,7 @@ function seo(mode: string, siteUrl: string): Plugin {
       const urls = [
         url('/', 'daily', '1.0'),
         ...ids.map((id) => url(`/pico/${id}`, 'hourly', '0.8')),
+        url('/forum', 'daily', '0.6'),
         url('/guia', 'monthly', '0.7'),
         ...guia.map((slug) => url(`/guia/${slug}`, 'monthly', '0.7')),
         url('/sobre', 'monthly', '0.4'),

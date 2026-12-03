@@ -136,6 +136,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       hasPassword: user.app_metadata?.provider === 'email',
       approved: Boolean((await sb.rpc('is_member')).data),
       isAdmin: data?.role === 'admin',
+      isModerator: data?.role === 'admin' || data?.role === 'moderator',
     }
   }
 

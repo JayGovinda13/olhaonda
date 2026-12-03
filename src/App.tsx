@@ -38,9 +38,10 @@ const routes: RouteObject[] = [
   { path: 'guia/:slug', element: <GuiaArtigoPage /> },
   ...(FEATURES.forum
     ? [
-        { path: 'forum', element: <AccessGate><ForumPage /></AccessGate> },
-        { path: 'forum/:id', element: <AccessGate><ThreadPage /></AccessGate> },
-        { path: 'pico/:id/forum', element: <AccessGate><SpotForumPage /></AccessGate> },
+        // leitura aberta; criar tópico, responder, denunciar e favoritar pedem conta (a tela pede entrar ou criar conta)
+        { path: 'forum', element: <ForumPage /> },
+        { path: 'forum/:id', element: <ThreadPage /> },
+        { path: 'pico/:id/forum', element: <SpotForumPage /> },
       ]
     : []),
   // conta, favoritos e alertas existem onde há comunidade (staging hoje)

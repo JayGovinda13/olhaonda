@@ -36,7 +36,13 @@ Ferramentas em `/admin` (só administradores):
 - **Pessoas:** busca, suspender/reativar, tornar moderador, editar nome e apelido, remover a conta com tudo o que ela escreveu.
 - **Histórico:** registro das ações da moderação.
 
-Proteções: limite de 8 mensagens a cada 10 minutos por pessoa (a moderação não tem limite); regras públicas em `/regras`; fórum visível só para quem tem conta.
+Proteções: limite de 8 mensagens a cada 10 minutos por pessoa (a moderação não tem limite); regras públicas em `/regras`.
+
+**Fórum de leitura aberta** (migration `20261204000000_forum_publico.sql`): qualquer pessoa lê tópicos e respostas, sem conta, e os buscadores indexam. Só quem tem conta ativa cria tópico, responde, denuncia, favorita picos e recebe avisos.
+O que aparece em público é o nome e o apelido de quem escreve (o cadastro avisa). O resto do perfil continua restrito.
+
+**Moderadores** (migration `20261204010000_moderadores.sql`): quem tem o papel moderador entra em `/admin` (aparece como "Moderação") e trata denúncias, apaga mensagens e suspende contas comuns. Não vê e-mails e não edita
+perfis, não muda papéis nem remove contas: isso é só do administrador. Para promover alguém: `/admin` → Pessoas → Tornar moderador.
 Se aparecer onda de spam no cadastro, ative o CAPTCHA do Supabase (Authentication → Attack Protection → Enable CAPTCHA protection).
 
 ## Agendamento dos avisos (a cada 3 horas, no minuto certo)

@@ -1,7 +1,6 @@
 import { Alert, Box, Container, Link, Skeleton, Stack, Typography } from '@mui/material'
 import { Suspense, useEffect } from 'react'
 import { Link as RouterLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
-import { useAuth } from '../auth/context'
 import { backend } from '../backend'
 import { APP_ENV, FEATURES, HAS_COMMUNITY } from '../config/env'
 import { ConsentBanner } from '../components/ConsentBanner'
@@ -10,10 +9,9 @@ import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
 /** Só estas páginas têm conteúdo próprio para os buscadores; o resto (conta, fórum fechado, admin, avisos) fica fora do índice. */
-const INDEXABLE = /^\/($|pico\/[^/]+\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|regras\/?$|privacidade\/?$)/
+const INDEXABLE = /^\/($|forum(\/[^/]+)?\/?$|pico\/[^/]+(\/forum)?\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|regras\/?$|privacidade\/?$)/
 
 export function Layout() {
-  const { user } = useAuth()
   const { pathname } = useLocation()
   useEffect(() => {
     let m = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-oo]')
@@ -77,7 +75,7 @@ export function Layout() {
             (ECMWF WAM, Météo-France MFWAM, NOAA GFS-Wave), CC BY 4.0.
           </Typography>
           <Stack direction="row" sx={{ columnGap: 2, rowGap: 0, flexWrap: 'wrap', '& a': { py: 1, display: 'inline-block' } }}>
-            {FEATURES.forum && user?.approved && (
+            {FEATURES.forum && (
               <Link component={RouterLink} to="/forum" color="inherit" variant="body2">
                 Fórum
               </Link>

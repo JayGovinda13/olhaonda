@@ -169,7 +169,7 @@ export default function SignUpPage() {
           )}
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <TextField label="Nome" required fullWidth value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" slotProps={{ htmlInput: { maxLength: 60 } }} />
+            <TextField label="Nome" required fullWidth value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" helperText="Aparece nas suas mensagens do fórum, que qualquer pessoa pode ler. Pode ser só o primeiro nome." slotProps={{ htmlInput: { maxLength: 60 } }} />
             <TextField
               label="Apelido"
               required

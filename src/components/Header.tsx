@@ -121,12 +121,12 @@ export function Header() {
                 </ListItemIcon>
                 Meu perfil
               </MenuItem>
-              {user.isAdmin && (
+              {(user.isAdmin || user.isModerator) && (
                 <MenuItem onClick={() => go('/admin')}>
                   <ListItemIcon>
                     <Lock width={18} height={18} />
                   </ListItemIcon>
-                  Administração
+                  {user.isAdmin ? 'Administração' : 'Moderação'}
                 </MenuItem>
               )}
               <Divider />

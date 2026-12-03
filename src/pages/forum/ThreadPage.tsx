@@ -8,6 +8,7 @@ import { MentionField } from '../../components/community/MentionField'
 import { MentionText } from '../../components/community/MentionText'
 import { LogoMark } from '../../components/Logo'
 import { SPOTS } from '../../data/spots'
+import { usePageMeta } from '../../lib/meta'
 import { timeAgo } from '../../lib/time'
 import { brand } from '../../theme'
 
@@ -130,7 +131,6 @@ export default function ThreadPage() {
     backend.forum.getThread(id).then((r) => {
       if (!alive) return
       setData(r ? { id, ...r } : 'missing')
-      if (r) document.title = `${r.thread.title} · Fórum OlhaOnda`
     })
     return () => {
       alive = false
@@ -138,6 +138,11 @@ export default function ThreadPage() {
   }, [id])
 
   const current = data && data !== 'missing' && data.id === id ? data : null
+  usePageMeta({
+    title: current ? `${current.thread.title} · Fórum OlhaOnda` : 'Fórum · OlhaOnda',
+    description: current ? current.thread.body.replace(/\s+/g, ' ').slice(0, 155) : 'Fórum do OlhaOnda: conversa sobre picos, condições do mar e equipamento.',
+    path: `/forum/${id}`,
+  })
 
   // clicar no @apelido de alguém coloca a marcação na resposta
   const mention = (username: string) => {
@@ -176,7 +181,6 @@ export default function ThreadPage() {
       if (editing === 'thread') {
         const t = await backend.forum.editThread(id, { title: titleDraft.trim(), body: draft.trim() })
         setData({ ...current, thread: { ...current.thread, title: t.title, body: t.body, editedAt: t.editedAt } })
-        document.title = `${t.title} · Fórum OlhaOnda`
       } else {
         const p = await backend.forum.editPost(editing, draft.trim())
         setData({ ...current, posts: current.posts.map((x) => (x.id === p.id ? { ...x, body: p.body, editedAt: p.editedAt } : x)) })
@@ -267,7 +271,7 @@ export default function ThreadPage() {
               official={t.kind === 'daily'}
               onMention={user ? mention : undefined}
               onEdit={user?.id === t.authorId && t.kind === 'user' ? () => startEdit('thread', t.body, t.title) : undefined}
-              onDelete={t.kind === 'user' && (user?.id === t.authorId || user?.isAdmin) ? () => void removeThread() : undefined}
+              onDelete={t.kind === 'user' && (user?.id === t.authorId || user?.isAdmin || user?.isModerator) ? () => void removeThread() : undefined}
               onReport={user?.approved && t.kind === 'user' && user.id !== t.authorId ? () => setReporting({ kind: 'thread', id: t.id }) : undefined}
               editor={
                 editing === 'thread' ? (
@@ -290,7 +294,7 @@ export default function ThreadPage() {
               editedAt={p.editedAt}
               onMention={user ? mention : undefined}
               onEdit={user?.id === p.authorId ? () => startEdit(p.id, p.body) : undefined}
-              onDelete={user?.id === p.authorId || user?.isAdmin ? () => void remove(p.id) : undefined}
+              onDelete={user?.id === p.authorId || user?.isAdmin || user?.isModerator ? () => void remove(p.id) : undefined}
               onReport={user?.approved && user.id !== p.authorId ? () => setReporting({ kind: 'post', id: p.id }) : undefined}
               editor={editing === p.id ? <EditBox value={draft} onChange={setDraft} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} busy={busy} label="Texto da resposta" /> : undefined}
             />

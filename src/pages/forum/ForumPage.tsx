@@ -25,6 +25,7 @@ import { backend, FORUM_CATEGORIES, USER_CATEGORIES, type ForumCategory, type Th
 import { MentionField } from '../../components/community/MentionField'
 import { SpotPicker } from '../../components/SpotPicker'
 import { SPOTS } from '../../data/spots'
+import { usePageMeta } from '../../lib/meta'
 import { timeAgo } from '../../lib/time'
 import { alpha, brand } from '../../theme'
 
@@ -32,6 +33,7 @@ const catLabel = (id: ForumCategory) => FORUM_CATEGORIES.find((c) => c.id === id
 const spotName = (id: string | null) => (id ? SPOTS.find((s) => s.id === id)?.name : null)
 
 export default function ForumPage() {
+  usePageMeta({ title: 'Fórum de surf e bodyboard · OlhaOnda', description: 'Fórum do OlhaOnda: conversa sobre picos, condições do mar, pranchas e trips, com o resumo da previsão do dia em cada pico.', path: '/forum' })
   const [params, setParams] = useSearchParams()
   const category = (params.get('cat') as ForumCategory | null) ?? null
   const spotId = params.get('pico')

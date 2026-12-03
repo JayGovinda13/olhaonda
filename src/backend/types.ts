@@ -30,6 +30,8 @@ export type Profile = {
   /** Conta ativa: pode usar o fórum e os avisos (false = conta suspensa). */
   approved: boolean
   isAdmin: boolean
+  /** Moderação (moderador ou administrador): apaga mensagens, trata denúncias e suspende contas. */
+  isModerator?: boolean
 }
 
 /** Versão da política de privacidade e das regras aceitas no cadastro (registrada na conta). */
