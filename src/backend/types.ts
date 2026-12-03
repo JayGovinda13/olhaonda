@@ -27,13 +27,13 @@ export type Profile = {
   email?: string | null
   /** Conta com e-mail e senha (quem entra pelo Google não tem senha aqui). */
   hasPassword?: boolean
-  /** Acesso liberado ao fórum e aos avisos (teste fechado). */
+  /** Conta ativa: pode usar o fórum e os avisos (false = conta suspensa). */
   approved: boolean
   isAdmin: boolean
 }
 
 /** Versão da política de privacidade e das regras aceitas no cadastro (registrada na conta). */
-export const TERMS_VERSION = '2026-11'
+export const TERMS_VERSION = '2026-12'
 
 export type AdminUser = {
   id: string
@@ -45,30 +45,50 @@ export type AdminUser = {
   emailConfirmed: boolean
   approvedAt: string | null
   role: 'user' | 'moderator' | 'admin'
-  /** nome de quem convidou (ou aviso de convite do administrador) */
-  invitedBy?: string | null
 }
-/** Link de convite criado pelo administrador. */
-export type AdminInvite = {
-  code: string
-  label: string | null
+/** Denúncia de uma mensagem do fórum, na fila da moderação. */
+export type AdminReport = {
+  id: number
+  kind: 'thread' | 'post'
+  targetId: string
+  threadId: string
+  reason: string
   createdAt: string
-  expiresAt: string | null
-  /** quantas pessoas podem usar (null = sem limite) */
-  maxUses: number | null
-  uses: number
-  revoked: boolean
+  reporter: string | null
+  author: string | null
+  authorId: string | null
+  excerpt: string | null
 }
+/** Mensagem recente do fórum, para a moderação olhar e apagar. */
+export type AdminContent = {
+  kind: 'thread' | 'post'
+  id: string
+  threadId: string
+  authorId: string | null
+  author: string | null
+  excerpt: string
+  createdAt: string
+}
+export type AdminStats = {
+  users: number
+  active: number
+  suspended: number
+  new7d: number
+  newToday: number
+  threads: number
+  posts: number
+  favorites: number
+  openReports: number
+}
+export type AdminAction = 'liberou' | 'bloqueou' | 'editou' | 'apagou' | 'dispensou' | 'promoveu' | 'removeu'
 export type AdminOverview = {
-  inviteOnly: boolean
-  /** máximo de pessoas liberadas (null = sem limite; hoje não há limite) */
-  limit: number | null
-  members: number
+  stats: AdminStats
   users: AdminUser[]
-  invites: AdminInvite[]
+  reports: AdminReport[]
+  recent: AdminContent[]
   /** picos mais favoritados (só totais), do maior para o menor */
   topSpots: { spotId: string; count: number }[]
-  audit: { at: string; action: 'liberou' | 'bloqueou' | 'editou'; admin: string | null; target: string | null }[]
+  audit: { at: string; action: AdminAction; admin: string | null; target: string | null }[]
 }
 
 export type SignUpInput = {
@@ -79,8 +99,6 @@ export type SignUpInput = {
   city: string
   modality: Modality
   level: Level
-  /** código do link de convite (o cadastro é só por convite) */
-  invite?: string
 }
 
 export type ProfilePatch = Partial<Pick<Profile, 'name' | 'username' | 'city' | 'modality' | 'level' | 'bio'>>
@@ -208,8 +226,6 @@ export interface Backend {
     /** Cria a conta. needsConfirmation = precisa confirmar o e-mail antes de entrar. */
     signUp(input: SignUpInput): Promise<{ needsConfirmation: boolean }>
     usernameAvailable(username: string): Promise<boolean>
-    /** O link de convite ainda vale? */
-    inviteValid(code: string): Promise<boolean>
     /** "Esqueci a senha": manda o link de redefinição. Não revela se o e-mail tem conta. */
     requestPasswordReset(email: string): Promise<{ demoLink?: string }>
     /** A sessão atual veio de um link de redefinição de senha (só nela vale setNewPassword). */
@@ -236,6 +252,10 @@ export interface Backend {
     /** Pessoas liberadas para marcar com @ (por apelido ou nome). */
     searchMembers(query: string): Promise<MemberHit[]>
     deletePost(postId: string): Promise<void>
+    /** Apaga o próprio tópico, ou qualquer um se for moderação. */
+    deleteThread(id: string): Promise<void>
+    /** Denuncia uma mensagem para a moderação. */
+    report(kind: 'thread' | 'post', id: string, reason: string): Promise<void>
     /** O autor corrige o título e o texto do próprio tópico. */
     editThread(id: string, input: { title: string; body: string }): Promise<Thread>
     /** O autor corrige o texto da própria resposta. */
@@ -265,18 +285,16 @@ export interface Backend {
   admin: {
     overview(): Promise<AdminOverview>
     setAccess(userId: string, allow: boolean): Promise<void>
-    /** Cria um link de convite; devolve o código. */
-    createInvite(opts: { label?: string; maxUses?: number | null; validDays?: number | null }): Promise<string>
-    revokeInvite(code: string): Promise<void>
+    /** Apaga uma mensagem (tópico ou resposta) pela moderação. */
+    deleteContent(kind: 'thread' | 'post', id: string): Promise<void>
+    /** Fecha uma denúncia sem apagar nada. */
+    dismissReport(id: number): Promise<void>
+    /** Torna a pessoa moderadora ou volta a usuária. */
+    setRole(userId: string, role: 'user' | 'moderator'): Promise<void>
+    /** Remove a conta e tudo o que a pessoa escreveu. */
+    deleteUser(userId: string): Promise<void>
     /** Edita o nome e o apelido de uma pessoa (apelido vazio = sem apelido). */
     updateProfile(userId: string, name: string, username: string | null): Promise<void>
-  }
-
-  /** O meu link de convite individual (só para quem já foi liberado). */
-  invites: {
-    mine(): Promise<{ code: string; uses: number; maxUses: number }>
-    /** Gera outro link e cancela o anterior. */
-    renew(): Promise<{ code: string; uses: number; maxUses: number }>
   }
 
   /** Direitos do titular (LGPD): levar os dados e excluir a conta. */

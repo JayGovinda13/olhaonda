@@ -10,7 +10,7 @@ import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
 /** Só estas páginas têm conteúdo próprio para os buscadores; o resto (conta, fórum fechado, admin, avisos) fica fora do índice. */
-const INDEXABLE = /^\/($|pico\/[^/]+\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|privacidade\/?$)/
+const INDEXABLE = /^\/($|pico\/[^/]+\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|regras\/?$|privacidade\/?$)/
 
 export function Layout() {
   const { user } = useAuth()
@@ -98,6 +98,9 @@ export function Layout() {
             </Link>
             <Link href="mailto:anuncie@olhaonda.com" color="inherit" variant="body2">
               Anuncie
+            </Link>
+            <Link component={RouterLink} to="/regras" color="inherit" variant="body2">
+              Regras
             </Link>
             <Link component={RouterLink} to="/privacidade" color="inherit" variant="body2">
               Privacidade

@@ -23,18 +23,21 @@ Produção e staging usam o **mesmo** projeto Supabase. Consequências:
   (o deploy só grava o que não estiver vazio).
 - Pergunta de segurança já tratada: as funções aceitam qualquer origem (CORS `*`), porque exigem o token de login.
 
-## Convites (cadastro só por link)
+## Cadastro aberto e moderação (desde 03/12/2026)
 
-Não há mais limite de pessoas. O cadastro só funciona por um **link de convite** criado em `/admin` → "Links de convite"
-(nome opcional, quantas pessoas podem usar e por quantos dias vale). Quem se cadastra pelo link já nasce liberado.
-O link tem a forma `https://olhaonda.com/cadastro?convite=CODIGO`; pode ser cancelado a qualquer momento (quem já entrou continua).
-A regra vale no banco (migration `20261123000000_convites.sql`): sem convite válido a conta nem é criada, mesmo chamando a API direto.
-**Link individual:** cada pessoa liberada tem o seu em Meu perfil → "Convide seus amigos".
-Cada link vale para 10 pessoas; depois a pessoa precisa gerar outro. "Gerar outro" cancela o anterior (quem já entrou continua). Se o dono for bloqueado, o link para de valer.
-Na lista de pessoas do `/admin` aparece "convidado por …" em cada conta.
-Para voltar ao cadastro aberto: `update public.app_settings set invite_only = false;` (as contas novas então entram sem liberação automática).
-Contas criadas à mão pelo painel do Supabase (Authentication → Add user) também são barradas; crie-as com um convite no `user_metadata`
-(`{"invite": "CODIGO"}`) ou desligue `invite_only` por um instante.
+O teste fechado acabou: qualquer pessoa cria conta (e-mail e senha, com confirmação por e-mail) e já usa o fórum, os favoritos e os avisos. Não há mais convites nem limite de pessoas
+(migration `20261203000000_cadastro_aberto_moderacao.sql`). "Conta ativa" é `profiles.approved_at`: contas novas nascem ativas e **suspender** uma pessoa (em `/admin` → Pessoas) tira o acesso
+dela ao fórum e aos avisos.
+
+Ferramentas em `/admin` (só administradores):
+- **Resumo:** contas, ativas, suspensas, novas em 7 dias e 24 h, tópicos, respostas, contas com favoritos, denúncias abertas, praias mais favoritadas.
+- **Denúncias:** fila das mensagens denunciadas (botão de alerta na mensagem): apagar, dispensar ou suspender o autor.
+- **Mensagens:** as últimas 60 do fórum, com botão de apagar (spam sai na hora).
+- **Pessoas:** busca, suspender/reativar, tornar moderador, editar nome e apelido, remover a conta com tudo o que ela escreveu.
+- **Histórico:** registro das ações da moderação.
+
+Proteções: limite de 8 mensagens a cada 10 minutos por pessoa (a moderação não tem limite); regras públicas em `/regras`; fórum visível só para quem tem conta.
+Se aparecer onda de spam no cadastro, ative o CAPTCHA do Supabase (Authentication → Attack Protection → Enable CAPTCHA protection).
 
 ## Agendamento dos avisos (a cada 3 horas, no minuto certo)
 

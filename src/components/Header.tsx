@@ -10,16 +10,16 @@ import { LogoMark, Wordmark } from './Logo'
 import { NotificationsBell } from './community/NotificationsBell'
 import { ColorModeToggle } from './ColorModeToggle'
 
-/** `login`: só aparece para quem está logado e com acesso liberado */
+/** `login`: só aparece para quem está logado com conta ativa */
 const NAV: { to: string; label: string; icon: ReactNode; end?: boolean; on: boolean; login?: boolean }[] = [
   { to: '/', label: 'Previsão', icon: <SeaWaves width={18} height={18} />, end: true, on: true },
-  { to: '/forum', label: 'Fórum', icon: <ChatLines width={18} height={18} />, on: FEATURES.forum, login: true },
+  { to: '/forum', label: 'Fórum', icon: <ChatLines width={18} height={18} />, on: FEATURES.forum },
   { to: '/fotos', label: 'Fotos', icon: <Camera width={18} height={18} />, on: FEATURES.photos },
 ].filter((n) => n.on)
 
 export function Header() {
   const { user, requireLogin } = useAuth()
-  const member = Boolean(user?.approved) // acesso liberado (teste fechado)
+  const member = Boolean(user?.approved) // conta ativa
   const nav = NAV.filter((n) => !n.login || member)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const navigate = useNavigate()
@@ -161,6 +161,9 @@ export function Header() {
           </>
         ) : (
           <>
+            <Button onClick={() => navigate('/cadastro')} sx={{ borderRadius: 99, display: { xs: 'none', sm: 'inline-flex' } }}>
+              Criar conta
+            </Button>
             <Button
               variant="outlined"
               onClick={() => void requireLogin()}

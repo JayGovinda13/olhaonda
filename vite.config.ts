@@ -76,6 +76,7 @@ function seo(mode: string, siteUrl: string): Plugin {
         url('/guia', 'monthly', '0.7'),
         ...guia.map((slug) => url(`/guia/${slug}`, 'monthly', '0.7')),
         url('/sobre', 'monthly', '0.4'),
+        url('/regras', 'yearly', '0.3'),
         url('/privacidade', 'yearly', '0.2'),
       ]
       this.emitFile({

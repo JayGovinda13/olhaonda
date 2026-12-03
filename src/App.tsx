@@ -17,6 +17,7 @@ const SellPage = lazy(() => import('./pages/photos/SellPage'))
 const PurchasesPage = lazy(() => import('./pages/photos/PurchasesPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const RulesPage = lazy(() => import('./pages/RulesPage'))
 const GuiaPage = lazy(() => import('./pages/GuiaPage'))
 const GuiaArtigoPage = lazy(() => import('./pages/GuiaArtigoPage'))
 const SpotForumPage = lazy(() => import('./pages/forum/SpotForumPage'))
@@ -32,6 +33,7 @@ const routes: RouteObject[] = [
   { path: 'pico/:id', element: <ForecastPage /> },
   { path: 'privacidade', element: <PrivacyPage /> },
   { path: 'sobre', element: <AboutPage /> },
+  { path: 'regras', element: <RulesPage /> },
   { path: 'guia', element: <GuiaPage /> },
   { path: 'guia/:slug', element: <GuiaArtigoPage /> },
   ...(FEATURES.forum

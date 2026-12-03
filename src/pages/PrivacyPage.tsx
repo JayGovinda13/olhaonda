@@ -7,7 +7,7 @@ import { consentStore, useConsent } from '../lib/consent'
 import { usePageMeta } from '../lib/meta'
 
 const CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) ?? 'privacidade@olhaonda.com'
-const UPDATED = '15 de novembro de 2026'
+const UPDATED = '3 de dezembro de 2026'
 // Quem responde pelos dados (controlador). Preencha com o nome e o CNPJ/CPF reais antes de publicar.
 const CONTROLLER = (import.meta.env.VITE_PRIVACY_CONTROLLER as string | undefined) ?? 'OlhaOnda'
 
@@ -140,8 +140,8 @@ export default function PrivacyPage() {
               <li>Não vendemos seus dados e não usamos o conteúdo da conta para anúncios.</li>
             </ul>
             <p>
-              Este serviço é destinado a maiores de 18 anos. Durante o teste, o acesso é liberado manualmente: quem administra o site vê
-              nome, apelido, e-mail e cidade de quem se cadastrou, só para decidir a liberação, e as liberações ficam registradas.
+              Este serviço é destinado a maiores de 18 anos. Quem administra o site vê nome, apelido, e-mail e cidade
+              das contas, só para moderar a comunidade (apagar mensagens, suspender ou remover contas), e essas ações ficam registradas. As regras estão em /regras.
             </p>
           </Section>
         )}

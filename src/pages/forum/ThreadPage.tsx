@@ -1,7 +1,7 @@
-import { Alert, Avatar, Box, Button, Chip, IconButton, Paper, Skeleton, Stack, TextField, Tooltip, Typography } from '@mui/material'
-import { ArrowLeft, EditPencil, Send, Trash } from 'iconoir-react'
+import { Alert, Avatar, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Paper, Radio, RadioGroup, Skeleton, Stack, TextField, Tooltip, Typography } from '@mui/material'
+import { ArrowLeft, EditPencil, Send, Trash, WarningTriangle } from 'iconoir-react'
 import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link as RouterLink, useParams } from 'react-router'
+import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/context'
 import { backend, FORUM_CATEGORIES, type Post, type Thread } from '../../backend'
 import { MentionField } from '../../components/community/MentionField'
@@ -18,6 +18,7 @@ type MessageProps = {
   body: string
   editedAt?: string | null
   onDelete?: () => void
+  onReport?: () => void
   onEdit?: () => void
   /** quando preenchido, aparece no lugar do texto (o editor) */
   editor?: ReactNode
@@ -43,7 +44,7 @@ function EditBox({ value, onChange, onSave, onCancel, busy, label, title, onTitl
   )
 }
 
-function Message({ name, username, at, body, editedAt, onDelete, onEdit, editor, onMention, official }: MessageProps) {
+function Message({ name, username, at, body, editedAt, onDelete, onReport, onEdit, editor, onMention, official }: MessageProps) {
   return (
     <Stack direction="row" spacing={1.5}>
       {official ? (
@@ -88,6 +89,13 @@ function Message({ name, username, at, body, editedAt, onDelete, onEdit, editor,
               </IconButton>
             </Tooltip>
           )}
+          {onReport && (
+            <Tooltip title="Denunciar">
+              <IconButton size="small" onClick={onReport} aria-label="Denunciar mensagem">
+                <WarningTriangle width={16} height={16} />
+              </IconButton>
+            </Tooltip>
+          )}
           {onDelete && (
             <Tooltip title="Apagar">
               <IconButton size="small" onClick={onDelete} aria-label="Apagar mensagem">
@@ -113,6 +121,9 @@ export default function ThreadPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [titleDraft, setTitleDraft] = useState('')
+  const [reporting, setReporting] = useState<{ kind: 'thread' | 'post'; id: string } | null>(null)
+  const [reportDone, setReportDone] = useState(false)
+  const navigate = useNavigate()
 
   useEffect(() => {
     let alive = true
@@ -175,6 +186,16 @@ export default function ThreadPage() {
       setError(err instanceof Error ? err.message : 'Não foi possível salvar a edição.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  const removeThread = async () => {
+    if (!current || !confirm('Apagar este tópico e todas as respostas?')) return
+    try {
+      await backend.forum.deleteThread(id)
+      navigate(current.thread.spotId ? `/pico/${current.thread.spotId}/forum` : '/forum', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível apagar.')
     }
   }
 
@@ -246,6 +267,8 @@ export default function ThreadPage() {
               official={t.kind === 'daily'}
               onMention={user ? mention : undefined}
               onEdit={user?.id === t.authorId && t.kind === 'user' ? () => startEdit('thread', t.body, t.title) : undefined}
+              onDelete={t.kind === 'user' && (user?.id === t.authorId || user?.isAdmin) ? () => void removeThread() : undefined}
+              onReport={user?.approved && t.kind === 'user' && user.id !== t.authorId ? () => setReporting({ kind: 'thread', id: t.id }) : undefined}
               editor={
                 editing === 'thread' ? (
                   <EditBox value={draft} onChange={setDraft} title={titleDraft} onTitle={setTitleDraft} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} busy={busy} label="Texto do tópico" />
@@ -267,7 +290,8 @@ export default function ThreadPage() {
               editedAt={p.editedAt}
               onMention={user ? mention : undefined}
               onEdit={user?.id === p.authorId ? () => startEdit(p.id, p.body) : undefined}
-              onDelete={user?.id === p.authorId ? () => void remove(p.id) : undefined}
+              onDelete={user?.id === p.authorId || user?.isAdmin ? () => void remove(p.id) : undefined}
+              onReport={user?.approved && user.id !== p.authorId ? () => setReporting({ kind: 'post', id: p.id }) : undefined}
               editor={editing === p.id ? <EditBox value={draft} onChange={setDraft} onSave={() => void saveEdit()} onCancel={() => setEditing(null)} busy={busy} label="Texto da resposta" /> : undefined}
             />
           </Paper>
@@ -296,6 +320,67 @@ export default function ThreadPage() {
           </Stack>
         </Paper>
       )}
+      <ReportDialog
+        target={reporting}
+        done={reportDone}
+        onClose={() => {
+          setReporting(null)
+          setReportDone(false)
+        }}
+        onSent={() => setReportDone(true)}
+      />
     </Stack>
+  )
+}
+
+const REPORT_REASONS = ['Spam ou propaganda', 'Ofensa ou assédio', 'Conteúdo proibido ou golpe', 'Outro motivo']
+
+/** Denúncia de uma mensagem: vai para a fila da moderação. */
+function ReportDialog({ target, done, onClose, onSent }: { target: { kind: 'thread' | 'post'; id: string } | null; done: boolean; onClose: () => void; onSent: () => void }) {
+  const [reason, setReason] = useState(REPORT_REASONS[0])
+  const [extra, setExtra] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const send = async () => {
+    if (!target) return
+    setBusy(true)
+    setErr(null)
+    try {
+      await backend.forum.report(target.kind, target.id, extra.trim() ? `${reason}: ${extra.trim()}` : reason)
+      setExtra('')
+      onSent()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Não foi possível enviar a denúncia.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open={!!target} onClose={onClose} fullWidth maxWidth="xs">
+      <DialogTitle sx={{ fontWeight: 800 }}>{done ? 'Denúncia enviada' : 'Denunciar mensagem'}</DialogTitle>
+      <DialogContent>
+        {done ? (
+          <Typography>Obrigado. A moderação vai ler a mensagem e apagar se ela quebrar as regras da comunidade.</Typography>
+        ) : (
+          <Stack spacing={1.5}>
+            {err && <Alert severity="error">{err}</Alert>}
+            <RadioGroup value={reason} onChange={(e) => setReason(e.target.value)}>
+              {REPORT_REASONS.map((r) => (
+                <FormControlLabel key={r} value={r} control={<Radio />} label={r} />
+              ))}
+            </RadioGroup>
+            <TextField size="small" label="Quer explicar? (opcional)" value={extra} onChange={(e) => setExtra(e.target.value)} multiline minRows={2} slotProps={{ htmlInput: { maxLength: 300 } }} />
+          </Stack>
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button onClick={onClose}>{done ? 'Fechar' : 'Cancelar'}</Button>
+        {!done && (
+          <Button variant="contained" disabled={busy} onClick={() => void send()}>
+            Enviar denúncia
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
   )
 }

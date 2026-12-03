@@ -7,6 +7,7 @@ import { extractMentions } from '../lib/mentions'
 import { USERNAME_RE } from './types'
 import type {
   AdminOverview,
+  AdminReport,
   AppNotification,
   Backend,
   Favorite,
@@ -32,12 +33,12 @@ type DB = {
   alertStates?: Record<string, Record<string, AlertState>>
   /** WhatsApp "ligado" por usuário (simulado: nenhuma mensagem sai do navegador) */
   whatsapp?: Record<string, { phone: string; enabled: boolean }>
-  /** liberação por usuário e registro de quem liberou/bloqueou (tela de administração) */
-  approvedAt?: Record<string, string>
+  /** contas suspensas, denúncias e registro das ações da moderação (tela de administração) */
+  suspended?: Record<string, true>
+  reports?: AdminReport[]
   /** conta que pediu "esqueci a senha" (na demonstração não há e-mail: o link abre a tela direto) */
   recoveryFor?: string
   audit?: AdminOverview['audit']
-  invites?: (AdminOverview['invites'][number] & { owner?: string })[]
   threads: Thread[]
   posts: Post[]
   sessions: PhotoSession[]
@@ -257,16 +258,9 @@ export const demoBackend: Backend = {
         approved: true,
         isAdmin: true,
       }
-      const used = (db.invites ?? []).find((i) => i.code === input.invite)
-      if (used) used.uses += 1
       db.users.push({ profile, email, password: input.password })
       setMe(profile)
       return { needsConfirmation: false }
-    },
-    async inviteValid(code) {
-      // no demonstração qualquer código vale, a não ser que seja um convite criado aqui e já esgotado/revogado
-      const inv = (db.invites ?? []).find((i) => i.code === code)
-      return delay(!!code.trim() && (!inv || (!inv.revoked && (inv.maxUses == null || inv.uses < inv.maxUses))))
     },
     async usernameAvailable(username) {
       const u = username.trim().toLowerCase()
@@ -394,10 +388,34 @@ export const demoBackend: Backend = {
       save()
       return delay(p)
     },
+    async deleteThread(id) {
+      const me = requireMe()
+      const t = db.threads.find((x) => x.id === id)
+      if (!t || (t.authorId !== me.id && !me.isAdmin)) throw new Error('Você só pode apagar os seus tópicos.')
+      db.threads = db.threads.filter((x) => x.id !== id)
+      db.posts = db.posts.filter((x) => x.threadId !== id)
+      save()
+    },
+    async report(kind, id, reason) {
+      const me = requireMe()
+      const target = kind === 'thread' ? db.threads.find((t) => t.id === id) : db.posts.find((p) => p.id === id)
+      if (!target) throw new Error('Mensagem não encontrada.')
+      if (target.authorId === me.id) throw new Error('Você não pode denunciar a sua própria mensagem.')
+      const dup = (db.reports ?? []).some((r) => r.kind === kind && r.targetId === id)
+      if (!dup) {
+        const post = kind === 'post' ? (target as Post) : null
+        const thread = kind === 'thread' ? (target as Thread) : null
+        db.reports = [
+          ...(db.reports ?? []),
+          { id: Date.now(), kind, targetId: id, threadId: post?.threadId ?? thread?.id ?? id, reason: reason.slice(0, 500), createdAt: iso(), reporter: me.name, author: target.authorName, authorId: target.authorId, excerpt: (thread ? `${thread.title}: ${thread.body}` : (post?.body ?? '')).slice(0, 240) },
+        ]
+        save()
+      }
+    },
     async deletePost(postId) {
       const me = requireMe()
       const p = db.posts.find((x) => x.id === postId)
-      if (!p || p.authorId !== me.id) throw new Error('Você só pode apagar suas mensagens.')
+      if (!p || (p.authorId !== me.id && !me.isAdmin)) throw new Error('Você só pode apagar suas mensagens.')
       db.posts = db.posts.filter((x) => x.id !== postId)
       const t = db.threads.find((x) => x.id === p.threadId)
       if (t) t.replyCount--
@@ -488,24 +506,70 @@ export const demoBackend: Backend = {
         city: u.profile.city ?? null,
         createdAt: iso(),
         emailConfirmed: true,
-        approvedAt: db.approvedAt?.[u.profile.id] ?? iso(),
+        approvedAt: db.suspended?.[u.profile.id] ? null : iso(),
         role: 'user' as const,
       }))
       const counts: Record<string, number> = {}
       for (const list of Object.values(db.favorites)) for (const f of list) counts[f.spotId] = (counts[f.spotId] ?? 0) + 1
       const topSpots = Object.entries(counts).map(([spotId, count]) => ({ spotId, count })).sort((a, b) => b.count - a.count).slice(0, 20)
-      return delay({ inviteOnly: true, limit: null, members: users.filter((u) => u.approvedAt).length, users, invites: (db.invites ?? []).filter((i) => !i.owner), topSpots, audit: db.audit ?? [] })
+      const userThreads = db.threads.filter((t) => t.kind === 'user')
+      const recent = [
+        ...userThreads.map((t) => ({ kind: 'thread' as const, id: t.id, threadId: t.id, authorId: t.authorId, author: t.authorName, excerpt: `${t.title}: ${t.body}`.slice(0, 240), createdAt: t.createdAt })),
+        ...db.posts.map((p) => ({ kind: 'post' as const, id: p.id, threadId: p.threadId, authorId: p.authorId, author: p.authorName, excerpt: p.body.slice(0, 240), createdAt: p.createdAt })),
+      ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60)
+      const reports = (db.reports ?? []).filter((r) => (r.kind === 'thread' ? db.threads.some((t) => t.id === r.targetId) : db.posts.some((p) => p.id === r.targetId)))
+      const stats = {
+        users: users.length,
+        active: users.filter((u) => u.approvedAt).length,
+        suspended: users.filter((u) => !u.approvedAt).length,
+        new7d: users.length,
+        newToday: users.length,
+        threads: userThreads.length,
+        posts: db.posts.length,
+        favorites: Object.values(db.favorites).filter((l) => l.length).length,
+        openReports: reports.length,
+      }
+      return delay({ stats, users, reports, recent, topSpots, audit: db.audit ?? [] })
     },
-    async createInvite({ label, maxUses, validDays }) {
-      requireMe()
-      const code = uid().replace(/-/g, '').padEnd(20, 'a').slice(0, 20)
-      const inv = { code, label: label?.trim() || null, createdAt: iso(), expiresAt: validDays ? new Date(Date.now() + validDays * 864e5).toISOString() : null, maxUses: maxUses ?? null, uses: 0, revoked: false }
-      db.invites = [inv, ...(db.invites ?? [])]
-      return delay(code)
+    async deleteContent(kind, id) {
+      const me = requireMe()
+      let author: string | null = null
+      if (kind === 'thread') {
+        const t = db.threads.find((x) => x.id === id)
+        author = t?.authorName ?? null
+        db.threads = db.threads.filter((x) => x.id !== id)
+        db.posts = db.posts.filter((x) => x.threadId !== id)
+      } else {
+        const p = db.posts.find((x) => x.id === id)
+        author = p?.authorName ?? null
+        db.posts = db.posts.filter((x) => x.id !== id)
+        const t = db.threads.find((x) => x.id === p?.threadId)
+        if (t) t.replyCount = Math.max(0, t.replyCount - 1)
+      }
+      db.reports = (db.reports ?? []).filter((r) => !(r.kind === kind && r.targetId === id))
+      db.audit = [{ at: iso(), action: 'apagou' as const, admin: me.name, target: author }, ...(db.audit ?? [])].slice(0, 30)
+      save()
     },
-    async revokeInvite(code) {
-      db.invites = (db.invites ?? []).map((i) => (i.code === code ? { ...i, revoked: true } : i))
-      return delay(undefined)
+    async dismissReport(id) {
+      const me = requireMe()
+      db.reports = (db.reports ?? []).filter((r) => r.id !== id)
+      db.audit = [{ at: iso(), action: 'dispensou' as const, admin: me.name, target: null }, ...(db.audit ?? [])].slice(0, 30)
+      save()
+    },
+    async setRole(userId, role) {
+      const me = requireMe()
+      const target = db.users.find((u) => u.profile.id === userId)?.profile.name ?? null
+      db.audit = [{ at: iso(), action: 'promoveu' as const, admin: me.name, target: `${target} (${role === 'moderator' ? 'moderador' : 'usuário'})` }, ...(db.audit ?? [])].slice(0, 30)
+      save()
+    },
+    async deleteUser(userId) {
+      const me = requireMe()
+      if (userId === me.id) throw new Error('Você não pode remover a sua própria conta por aqui.')
+      db.users = db.users.filter((u) => u.profile.id !== userId)
+      db.threads = db.threads.filter((t) => t.authorId !== userId)
+      db.posts = db.posts.filter((p) => p.authorId !== userId)
+      db.audit = [{ at: iso(), action: 'removeu' as const, admin: me.name, target: null }, ...(db.audit ?? [])].slice(0, 30)
+      save()
     },
     async updateProfile(userId, name, username) {
       const me = requireMe()
@@ -523,29 +587,16 @@ export const demoBackend: Backend = {
     },
     async setAccess(userId, allow) {
       const me = requireMe()
-      db.approvedAt = { ...(db.approvedAt ?? {}) }
-      if (allow) db.approvedAt[userId] = iso()
-      else delete db.approvedAt[userId]
-      const target = db.users.find((u) => u.profile.id === userId)?.profile.name ?? null
-      db.audit = [{ at: iso(), action: allow ? ('liberou' as const) : ('bloqueou' as const), admin: me.name, target }, ...(db.audit ?? [])].slice(0, 20)
-      save()
-    },
-  },
-
-  invites: {
-    async mine() {
-      const me = requireMe()
-      let inv = (db.invites ?? []).find((i) => i.owner === me.id && !i.revoked)
-      if (!inv) {
-        inv = { code: uid().replace(/-/g, '').slice(0, 20), label: null, createdAt: iso(), expiresAt: null, maxUses: 10, uses: 0, revoked: false, owner: me.id }
-        db.invites = [...(db.invites ?? []), inv]
+      db.suspended = { ...(db.suspended ?? {}) }
+      if (allow) delete db.suspended[userId]
+      else db.suspended[userId] = true
+      const u = db.users.find((x) => x.profile.id === userId)
+      if (u) {
+        u.profile = { ...u.profile, approved: allow }
+        if (db.me?.id === userId) setMe(u.profile)
       }
-      return delay({ code: inv.code, uses: inv.uses, maxUses: inv.maxUses ?? 10 })
-    },
-    async renew() {
-      const me = requireMe()
-      db.invites = (db.invites ?? []).map((i) => (i.owner === me.id ? { ...i, revoked: true } : i))
-      return demoBackend.invites.mine()
+      db.audit = [{ at: iso(), action: allow ? ('liberou' as const) : ('bloqueou' as const), admin: me.name, target: u?.profile.name ?? null }, ...(db.audit ?? [])].slice(0, 30)
+      save()
     },
   },
 
