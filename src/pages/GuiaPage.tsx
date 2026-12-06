@@ -9,7 +9,7 @@ import { alpha, brand } from '../theme'
 export default function GuiaPage() {
   usePageMeta({
     title: 'Guia da previsão de ondas · OlhaOnda',
-    description: 'Aprenda a ler a previsão de ondas: swell, período, direção, altura na arrebentação, vento terral e maral, maré e a força da onda em kJ.',
+    description: 'Aprenda a ler a previsão de ondas e a surfar com mais segurança: swell, período, vento, maré, força da onda, frentes frias, temporadas por região, correntes de retorno, prancha e etiqueta.',
     path: '/guia',
   })
   return (
@@ -19,8 +19,9 @@ export default function GuiaPage() {
           Guia da previsão de ondas
         </Typography>
         <Typography sx={{ mt: 1, opacity: 0.8 }}>
-          Artigos curtos para ler a previsão com mais confiança: o que são swell e período, como a altura da onda no pico é calculada, o que o vento e a maré
-          mudam e como interpretar a força da onda. Escritos para quem pega onda.
+          Artigos para ler a previsão com mais confiança e surfar com mais segurança: o que são swell e período, como a altura da onda no pico é calculada,
+          o que o vento e a maré mudam, de onde vêm os swells em cada região e época do ano, como escolher a prancha e a roupa, como lidar com correntes e
+          como se comportar no pico. Escritos para quem pega onda.
         </Typography>
       </Box>
       <Stack spacing={1.5}>
