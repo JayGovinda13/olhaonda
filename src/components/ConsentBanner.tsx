@@ -1,8 +1,7 @@
 import { Box, Button, Link, Paper, Stack, Typography } from '@mui/material'
-import { useEffect } from 'react'
 import { Link as RouterLink, useLocation } from 'react-router'
 import { ADS_ENABLED } from '../config/ads'
-import { adsAllowed, loadAdsense } from '../lib/adsense'
+import { adsAllowed } from '../lib/adsense'
 import { consentStore, useConsent, type Consent } from '../lib/consent'
 import { brand } from '../theme'
 
@@ -13,11 +12,8 @@ import { brand } from '../theme'
 export function ConsentBanner() {
   const consent = useConsent()
   const { pathname } = useLocation()
+  // o AdSense em si é carregado pela própria página (useAdsenseWhenReady), só depois que o conteúdo aparece
   const adPage = adsAllowed(pathname)
-  // depois da escolha, carrega o AdSense só nas páginas com conteúdo (previsão do pico e guias)
-  useEffect(() => {
-    if (ADS_ENABLED && consent && adPage) loadAdsense(consent)
-  }, [consent, adPage])
   if (!ADS_ENABLED || consent || !adPage) return null
 
   const choose = (v: Exclude<Consent, null>) => {

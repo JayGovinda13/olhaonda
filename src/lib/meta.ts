@@ -22,7 +22,16 @@ const meta = (key: 'name' | 'property', name: string) => () => {
  * Título, descrição e endereço canônico da página (buscadores e o robô do AdSense leem isso).
  * O canônico evita que www.olhaonda.com e olhaonda.pages.dev contem como sites duplicados.
  */
-export function usePageMeta({ title, description, path }: { title: string; description: string; path: string }) {
+export type PageMeta = { title: string; description: string; path: string }
+
+/** No pré-render do build (sem navegador) guarda os dados da página renderizada, para ir no HTML estático. */
+export const ssrMeta: { current?: PageMeta } = {}
+export function recordSsrMeta(m: PageMeta | undefined) {
+  ssrMeta.current = m
+}
+
+export function usePageMeta({ title, description, path }: PageMeta) {
+  if (typeof document === 'undefined') recordSsrMeta({ title, description, path })
   useEffect(() => {
     const url = SITE_URL + path
     document.title = title

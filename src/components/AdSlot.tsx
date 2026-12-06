@@ -3,6 +3,7 @@ import { Megaphone } from 'iconoir-react'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { ADSENSE_CLIENT } from '../config/ads'
+import { IS_PRODUCTION } from '../config/env'
 import { adsAllowed, loadAdsense } from '../lib/adsense'
 import { useConsent } from '../lib/consent'
 import { alpha, brand } from '../theme'
@@ -14,7 +15,9 @@ import { alpha, brand } from '../theme'
  *    cadastre o anúncio em HOUSE_ADS — imagem + link, sem depender de terceiros.
  * 2. Google AdSense para preencher o inventário que sobrar:
  *    defina VITE_ADSENSE_CLIENT (ca-pub-…) e os IDs de bloco VITE_ADSENSE_SLOT_*.
- * Sem nada configurado, mostra um convite "Anuncie aqui".
+ * Sem nada configurado, mostra um convite "Anuncie aqui" só fora da produção: no site público um espaço vazio
+ * de anúncio parece página em construção (e o AdSense reprova). Lá, sem bloco configurado, não aparece nada
+ * e os anúncios automáticos (se ligados no painel) escolhem onde entrar.
  */
 
 export type AdFormat = 'leaderboard' | 'rectangle' | 'inline'
@@ -106,6 +109,8 @@ function AdSlotInner({ format = 'leaderboard', seed = 0 }: { format?: AdFormat; 
       </Box>
     )
   }
+
+  if (IS_PRODUCTION) return null
 
   return (
     <Box

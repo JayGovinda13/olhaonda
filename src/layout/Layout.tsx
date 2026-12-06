@@ -1,10 +1,11 @@
 import { Alert, Box, Container, Link, Skeleton, Stack, Typography } from '@mui/material'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useLayoutEffect } from 'react'
 import { Link as RouterLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { backend } from '../backend'
 import { APP_ENV, FEATURES, HAS_COMMUNITY } from '../config/env'
 import { ConsentBanner } from '../components/ConsentBanner'
 import { Header } from '../components/Header'
+import { adsAllowed, adsenseIsLoaded } from '../lib/adsense'
 import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
@@ -13,6 +14,11 @@ const INDEXABLE = /^\/($|forum(\/[^/]+)?\/?$|pico\/[^/]+(\/forum)?\/?$|guia(\/[^
 
 export function Layout() {
   const { pathname } = useLocation()
+  // O script do AdSense não sai da página numa troca de tela sem recarregar: anúncios automáticos (âncora, vinheta)
+  // continuariam aparecendo na home, no guia, em erros... Ao sair de uma página com anúncio, carrega a nova tela do zero.
+  useLayoutEffect(() => {
+    if (adsenseIsLoaded() && !adsAllowed(pathname)) window.location.reload()
+  }, [pathname])
   useEffect(() => {
     let m = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-oo]')
     if (INDEXABLE.test(pathname)) {
