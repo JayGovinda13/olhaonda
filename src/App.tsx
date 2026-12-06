@@ -1,11 +1,12 @@
 import { lazy } from 'react'
-import { createBrowserRouter, Navigate, RouterProvider, type RouteObject } from 'react-router'
+import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { FEATURES, HAS_COMMUNITY } from './config/env'
 import { AccessGate } from './components/community/AccessGate'
 import { Layout } from './layout/Layout'
 import ForecastPage from './pages/ForecastPage'
 import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
 import RouteError from './pages/RouteError'
 
 // Fórum e fotos carregam sob demanda: a previsão abre mais rápido.
@@ -62,8 +63,8 @@ const routes: RouteObject[] = [
         { path: 'fotos/compras', element: <PurchasesPage /> },
       ]
     : []),
-  // qualquer outro endereço volta para a previsão
-  { path: '*', element: <Navigate to="/" replace /> },
+  // qualquer outro endereço: "página não encontrada" (sem anúncio e fora do índice), em vez de mandar para a home
+  { path: '*', element: <NotFoundPage /> },
 ]
 
 const router = createBrowserRouter([{ element: <Layout />, children: [{ errorElement: <RouteError />, children: routes }] }])

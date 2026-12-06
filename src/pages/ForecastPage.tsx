@@ -20,7 +20,9 @@ import { useForecast } from '../hooks/useForecast'
 import { useLocalState } from '../hooks/useLocalState'
 import { summarizeDays } from '../lib/days'
 import { surfEstimate } from '../lib/breaking'
+import { useAdsenseWhenReady } from '../lib/adsense'
 import { usePageMeta } from '../lib/meta'
+import NotFoundPage from './NotFoundPage'
 import { currentHourIndex, dayLabel, fmt } from '../lib/surf'
 
 export default function ForecastPage() {
@@ -61,6 +63,9 @@ export default function ForecastPage() {
     path: `/pico/${spot.id}`,
   })
 
+  // anúncios só depois que a previsão aparece (nunca sobre o carregamento ou a tela de erro)
+  useAdsenseWhenReady(Boolean(found) && forecast.status === 'ready')
+
   const pickDay = (date: string) => {
     if (!hours) return
     // mantém a mesma hora do dia; no dia de hoje volta para "agora"
@@ -70,8 +75,8 @@ export default function ForecastPage() {
     setSelTime(hours.some((h) => h.time === target) ? target : `${date}T07:00`)
   }
 
-  // pico inexistente (ou que não está neste ambiente): volta para a escolha da praia
-  if (!found) return <Navigate to={SPOT_ALIASES[id] ? `/pico/${SPOT_ALIASES[id]}` : '/'} replace />
+  // endereço antigo de um pico: vai para o novo; pico inexistente (ou fora deste ambiente): página não encontrada
+  if (!found) return SPOT_ALIASES[id] ? <Navigate to={`/pico/${SPOT_ALIASES[id]}`} replace /> : <NotFoundPage />
 
   return (
     <Stack spacing={2}>

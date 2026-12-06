@@ -1,9 +1,11 @@
 import { Box, Button, Link, Paper, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
-import { Link as RouterLink, Navigate, useParams } from 'react-router'
+import { Link as RouterLink, useParams } from 'react-router'
 import { AdSlot } from '../components/AdSlot'
 import { GUIA } from '../content/guia'
+import { useAdsenseWhenReady } from '../lib/adsense'
 import { usePageMeta } from '../lib/meta'
+import NotFoundPage from './NotFoundPage'
 
 /** Um artigo do guia. Texto próprio; os anúncios (quando há) entram entre as seções, nunca antes do conteúdo. */
 export default function GuiaArtigoPage() {
@@ -14,7 +16,8 @@ export default function GuiaArtigoPage() {
     description: article?.description ?? 'Guia da previsão de ondas do OlhaOnda.',
     path: `/guia/${slug}`,
   })
-  if (!article) return <Navigate to="/guia" replace />
+  useAdsenseWhenReady(Boolean(article))
+  if (!article) return <NotFoundPage />
 
   return (
     <Stack spacing={2} sx={{ maxWidth: 820, mx: 'auto' }}>

@@ -59,11 +59,14 @@ function seo(mode: string, siteUrl: string): Plugin {
       })
       let ids: string[] = []
       let guia: string[] = []
+      let forum = false
       try {
         const mod = (await server.ssrLoadModule('/src/data/spots.ts')) as { SPOTS: { id: string }[] }
         ids = mod.SPOTS.map((s) => s.id)
         const g = (await server.ssrLoadModule('/src/content/guia.ts')) as { GUIA_SLUGS: string[] }
         guia = g.GUIA_SLUGS
+        const e = (await server.ssrLoadModule('/src/config/env.ts')) as { FEATURES: { forum: boolean } }
+        forum = e.FEATURES.forum
       } finally {
         await server.close()
       }
@@ -73,7 +76,8 @@ function seo(mode: string, siteUrl: string): Plugin {
       const urls = [
         url('/', 'daily', '1.0'),
         ...ids.map((id) => url(`/pico/${id}`, 'hourly', '0.8')),
-        url('/forum', 'daily', '0.6'),
+        // fórum desligado neste ambiente = página inexistente: não pode ir para o sitemap
+        ...(forum ? [url('/forum', 'daily', '0.6')] : []),
         url('/guia', 'monthly', '0.7'),
         ...guia.map((slug) => url(`/guia/${slug}`, 'monthly', '0.7')),
         url('/sobre', 'monthly', '0.4'),
@@ -111,6 +115,61 @@ function canonical(mode: string, siteUrl: string): Plugin {
   }
 }
 
+/**
+ * Pré-render (só produção): grava dist/<endereço>/index.html para cada página de conteúdo, com título, descrição,
+ * canônico e o texto da página já no HTML. Sem isto o robô do AdSense recebe o mesmo HTML vazio em todo endereço
+ * ("tela sem conteúdo do editor"). A hospedagem serve o arquivo estático antes do rewrite para o index.html.
+ */
+function prerender(mode: string, siteUrl: string): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'olhaonda-prerender',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir
+    },
+    async closeBundle() {
+      if (mode !== 'production') return
+      const { createServer } = await import('vite')
+      const { mkdirSync, writeFileSync } = await import('node:fs')
+      const { join } = await import('node:path')
+      const server = await createServer({
+        mode,
+        configFile: false,
+        logLevel: 'silent',
+        appType: 'custom',
+        server: { middlewareMode: true, hmr: false, ws: false },
+      })
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+      try {
+        const mod = (await server.ssrLoadModule('/src/prerender.tsx')) as {
+          PATHS: string[]
+          render: (p: string) => { html: string; meta: { title: string; description: string; path: string } }
+        }
+        const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
+        for (const path of mod.PATHS) {
+          const { html, meta } = mod.render(path)
+          const url = siteUrl + meta.path
+          const page = shell
+            .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
+            .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(meta.description)}"`)
+            .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`)
+            .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`)
+            .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(meta.title)}"`)
+            .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(meta.description)}"`)
+            .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+          const dir = join(outDir, path)
+          mkdirSync(dir, { recursive: true })
+          writeFileSync(join(dir, 'index.html'), page)
+        }
+        console.log(`[olhaonda] pré-render: ${mod.PATHS.length} páginas com conteúdo no HTML`)
+      } finally {
+        await server.close()
+      }
+    },
+  }
+}
+
 /** ID de editor padrão, lido de src/config/adsenseId.ts (fonte única, usada também pelo app). */
 const ADSENSE_PUBLISHER = readFileSync(new URL('./src/config/adsenseId.ts', import.meta.url), 'utf8').match(/ca-pub-\d+/)?.[0]
 
@@ -125,6 +184,7 @@ export default defineConfig(({ mode }) => {
       adsense(mode, env.VITE_ADSENSE_CLIENT || ADSENSE_PUBLISHER),
       seo(mode, siteUrl),
       canonical(mode, siteUrl),
+      prerender(mode, siteUrl),
     ],
   }
 })
