@@ -8,6 +8,7 @@ import { MentionField } from '../../components/community/MentionField'
 import { MentionText } from '../../components/community/MentionText'
 import { LogoMark } from '../../components/Logo'
 import { SPOTS } from '../../data/spots'
+import { stripMarkdown } from '../../lib/markdown'
 import { usePageMeta } from '../../lib/meta'
 import { timeAgo } from '../../lib/time'
 import { brand } from '../../theme'
@@ -105,7 +106,7 @@ function Message({ name, username, at, body, editedAt, onDelete, onReport, onEdi
             </Tooltip>
           )}
         </Stack>
-        {editor ?? <MentionText text={body} sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 0.5 }} />}
+        {editor ?? <MentionText text={body} sx={{ overflowWrap: 'anywhere', mt: 0.5 }} />}
       </Box>
     </Stack>
   )
@@ -140,7 +141,7 @@ export default function ThreadPage() {
   const current = data && data !== 'missing' && data.id === id ? data : null
   usePageMeta({
     title: current ? `${current.thread.title} · Fórum OlhaOnda` : 'Fórum · OlhaOnda',
-    description: current ? current.thread.body.replace(/\s+/g, ' ').slice(0, 155) : 'Fórum do OlhaOnda: conversa sobre picos, condições do mar e equipamento.',
+    description: current ? stripMarkdown(current.thread.body).replace(/\s+/g, ' ').slice(0, 155) : 'Fórum do OlhaOnda: conversa sobre picos, condições do mar e equipamento.',
     path: `/forum/${id}`,
   })
 

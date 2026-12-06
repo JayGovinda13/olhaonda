@@ -5,6 +5,7 @@ import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams }
 import { useAuth } from '../../auth/context'
 import { backend, type Thread } from '../../backend'
 import { FavoriteButton } from '../../components/community/FavoriteButton'
+import { MentionText } from '../../components/community/MentionText'
 import { LogoMark } from '../../components/Logo'
 import { ALL_SPOTS, SPOT_ALIASES } from '../../data/spots'
 import { useDailyPost } from '../../hooks/useDailyPost'
@@ -155,7 +156,7 @@ function DailyCard({ t, highlight }: { t: Thread; highlight?: boolean }) {
       <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
         {t.title}
       </Typography>
-      <Typography sx={{ whiteSpace: 'pre-wrap', opacity: 0.9, fontSize: 15 }}>{t.body}</Typography>
+      <MentionText text={t.body} sx={{ overflowWrap: 'anywhere', opacity: 0.9, fontSize: 15 }} />
       <Button component={RouterLink} to={`/forum/${t.id}`} variant="contained" endIcon={<ArrowRight width={16} height={16} />} sx={{ mt: 2 }}>
         Comentar como está o mar
       </Button>
