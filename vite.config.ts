@@ -186,5 +186,16 @@ export default defineConfig(({ mode }) => {
       canonical(mode, siteUrl),
       prerender(mode, siteUrl),
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Sufixo "-r2": o deploy de 06/12 deixou alguns navegadores com HTML guardado (immutable, 1 ano) no lugar de
+          // arquivos JS de /assets. Nomes novos fazem todo mundo baixar os arquivos certos de novo.
+          entryFileNames: 'assets/[name]-[hash]-r2.js',
+          chunkFileNames: 'assets/[name]-[hash]-r2.js',
+          assetFileNames: 'assets/[name]-[hash]-r2[extname]',
+        },
+      },
+    },
   }
 })
