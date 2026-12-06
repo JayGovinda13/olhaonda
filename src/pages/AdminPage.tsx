@@ -3,13 +3,14 @@ import { EditPencil, Trash } from 'iconoir-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, Navigate } from 'react-router'
 import { useAuth } from '../auth/context'
+import { TrafficPanel } from '../components/admin/TrafficPanel'
 import { backend, type AdminAction, type AdminContent, type AdminOverview, type AdminReport, type AdminUser } from '../backend'
 import { ALL_SPOTS } from '../data/spots'
 import { usePageMeta } from '../lib/meta'
 import { timeAgo } from '../lib/time'
 import { alpha, brand } from '../theme'
 
-type TabKey = 'resumo' | 'denuncias' | 'mensagens' | 'pessoas' | 'historico'
+type TabKey = 'resumo' | 'acessos' | 'denuncias' | 'mensagens' | 'pessoas' | 'historico'
 type Filter = 'active' | 'suspended' | 'staff' | 'all'
 
 const ACTION: Record<AdminAction, string> = {
@@ -94,19 +95,23 @@ function AdminPanel() {
         <>
           <Tabs value={tab} onChange={(_, v: TabKey) => setTab(v)} variant="scrollable" scrollButtons="auto" aria-label="Seções da administração">
             <Tab value="resumo" label="Resumo" />
+            {user?.isAdmin && <Tab value="acessos" label="Acessos" />}
             <Tab value="denuncias" label={open ? `Denúncias (${open})` : 'Denúncias'} />
             <Tab value="mensagens" label="Mensagens" />
             <Tab value="pessoas" label="Pessoas" />
             <Tab value="historico" label="Histórico" />
           </Tabs>
           {tab === 'resumo' && <Summary data={data} go={setTab} />}
+          {tab === 'acessos' && user?.isAdmin && <TrafficPanel />}
           {tab === 'denuncias' && <Reports reports={data.reports} act={act} />}
           {tab === 'mensagens' && <Messages items={data.recent} act={act} />}
           {tab === 'pessoas' && <People users={data.users} nominations={data.nominations} act={act} reload={load} isAdmin={Boolean(user?.isAdmin)} />}
           {tab === 'historico' && <History audit={data.audit} />}
-          <Button onClick={() => void load()} sx={{ alignSelf: 'flex-start' }}>
-            Atualizar
-          </Button>
+          {tab !== 'acessos' && (
+            <Button onClick={() => void load()} sx={{ alignSelf: 'flex-start' }}>
+              Atualizar
+            </Button>
+          )}
         </>
       )}
     </Stack>

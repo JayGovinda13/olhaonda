@@ -31,6 +31,7 @@ dela ao fórum e aos avisos.
 
 Ferramentas em `/admin` (só administradores):
 - **Resumo:** contas, ativas, suspensas, novas em 7 dias e 24 h, tópicos, respostas, contas com favoritos, denúncias abertas, praias mais favoritadas.
+- **Acessos** (só administrador): visitantes, visualizações e visitas por período (hoje, 7, 30, 90 dias, 12 meses), comparação com o período anterior, páginas e picos mais vistos, origem do tráfego, horários, aparelhos e navegadores, separados entre produção e staging. Medidor próprio sem cookies e sem guardar IP (migration `20261206000000_acessos.sql`); dados guardados por 13 meses.
 - **Denúncias:** fila das mensagens denunciadas (botão de alerta na mensagem): apagar, dispensar ou suspender o autor.
 - **Mensagens:** as últimas 60 do fórum, com botão de apagar (spam sai na hora).
 - **Pessoas:** busca, suspender/reativar, tornar moderador, editar nome e apelido, remover a conta com tudo o que ela escreveu.
