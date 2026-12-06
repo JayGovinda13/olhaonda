@@ -6,6 +6,7 @@ import { APP_ENV, FEATURES, HAS_COMMUNITY } from '../config/env'
 import { ConsentBanner } from '../components/ConsentBanner'
 import { Header } from '../components/Header'
 import { adsAllowed, adsenseIsLoaded } from '../lib/adsense'
+import { trackPageView } from '../lib/analytics'
 import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
@@ -19,6 +20,7 @@ export function Layout() {
   useLayoutEffect(() => {
     if (adsenseIsLoaded() && !adsAllowed(pathname)) window.location.reload()
   }, [pathname])
+  useEffect(() => trackPageView(pathname), [pathname])
   useEffect(() => {
     let m = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-oo]')
     if (INDEXABLE.test(pathname)) {

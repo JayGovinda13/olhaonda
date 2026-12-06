@@ -7,6 +7,8 @@ import { extractMentions } from '../lib/mentions'
 import { USERNAME_RE } from './types'
 import type {
   AdminOverview,
+  AdminTraffic,
+  PageView,
   AdminReport,
   AppNotification,
   Backend,
@@ -212,6 +214,49 @@ function save() {
     /* storage cheio ou bloqueado */
   }
 }
+/** Medidor de acessos na demonstração: só as páginas vistas nesta aba (some ao recarregar). */
+const views: (PageView & { at: number })[] = []
+
+function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
+  const dayOf = (t: number) => new Date(t - 3 * 3600_000).toISOString().slice(0, 10)
+  const start = new Date(today(days - 1) + 'T03:00:00Z').getTime()
+  const prevStart = start - days * 86_400_000
+  const mine = views.filter((v) => v.env === env)
+  const cur = mine.filter((v) => v.at >= start)
+  const prev = mine.filter((v) => v.at >= prevStart && v.at < start)
+  // na demonstração há um só visitante (este navegador)
+  const totals = (l: typeof views) => ({ views: l.length, visitors: new Set(l.map((v) => dayOf(v.at))).size, visits: l.filter((v) => v.entry).length })
+  const rank = (l: typeof views, key: (v: PageView) => string | null, limit = 20) => {
+    const m = new Map<string, number>()
+    for (const v of l) {
+      const k = key(v)
+      if (k != null) m.set(k, (m.get(k) ?? 0) + 1)
+    }
+    return [...m].map(([k, n]) => ({ key: k, views: n, visitors: 1 })).sort((a, b) => b.views - a.views).slice(0, limit)
+  }
+  const hours = Array.from({ length: 24 }, () => 0)
+  for (const v of cur) hours[new Date(v.at - 3 * 3600_000).getUTCHours()]++
+  return {
+    from: today(days - 1),
+    to: today(),
+    totals: { ...totals(cur), now: cur.some((v) => v.at > Date.now() - 30 * 60_000) ? 1 : 0 },
+    previous: totals(prev),
+    daily: Array.from({ length: days }, (_, i) => {
+      const date = today(days - 1 - i)
+      const n = cur.filter((v) => dayOf(v.at) === date).length
+      return { date, views: n, visitors: n ? 1 : 0 }
+    }),
+    hours,
+    pages: rank(cur, (v) => v.path),
+    spots: rank(cur, (v) => v.path.match(/^\/pico\/([^/]+)/)?.[1] ?? null),
+    sources: rank(cur.filter((v) => v.entry), (v) => v.referrer ?? '', 15),
+    campaigns: rank(cur.filter((v) => v.entry), (v) => v.utm, 10),
+    devices: rank(cur, (v) => v.device),
+    browsers: rank(cur, (v) => v.browser, 8),
+    systems: rank(cur, (v) => v.os, 8),
+  }
+}
+
 const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 150))
 function requireMe() {
   if (!db.me) throw new Error('Entre na sua conta para continuar.')
@@ -604,6 +649,10 @@ export const demoBackend: Backend = {
       db.audit = [{ at: iso(), action: 'editou' as const, admin: me.name, target: nm }, ...(db.audit ?? [])].slice(0, 20)
       save()
     },
+    async traffic(days, env) {
+      requireMe()
+      return delay(demoTraffic(Math.max(1, Math.min(days, 400)), env))
+    },
     async setAccess(userId, allow) {
       const me = requireMe()
       db.suspended = { ...(db.suspended ?? {}) }
@@ -616,6 +665,13 @@ export const demoBackend: Backend = {
       }
       db.audit = [{ at: iso(), action: allow ? ('liberou' as const) : ('bloqueou' as const), admin: me.name, target: u?.profile.name ?? null }, ...(db.audit ?? [])].slice(0, 30)
       save()
+    },
+  },
+
+  analytics: {
+    async track(v) {
+      views.push({ ...v, at: Date.now() })
+      if (views.length > 5000) views.shift()
     },
   },
 

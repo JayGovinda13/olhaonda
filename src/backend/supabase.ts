@@ -8,7 +8,7 @@ import type { SpotPrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { normalizePrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { notifyAlertsChanged } from '../lib/alertsBus'
 import { TERMS_VERSION } from './types'
-import type { AdminOverview, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
+import type { AdminOverview, AdminTraffic, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
 
 type Row = Record<string, unknown>
 
@@ -424,6 +424,28 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       async updateProfile(userId, name, username) {
         const { error } = await sb.rpc('admin_update_profile', { target: userId, new_name: name, new_username: username })
         if (error) throw new Error(error.message)
+      },
+      async traffic(days, env) {
+        return check(await sb.rpc('admin_traffic', { p_days: days, p_env: env })) as AdminTraffic
+      },
+    },
+
+    analytics: {
+      async track(v) {
+        try {
+          await sb.rpc('track_view', {
+            p_env: v.env,
+            p_path: v.path,
+            p_referrer: v.referrer,
+            p_utm: v.utm,
+            p_device: v.device,
+            p_browser: v.browser,
+            p_os: v.os,
+            p_entry: v.entry,
+          })
+        } catch {
+          /* o medidor nunca atrapalha a navegação */
+        }
       },
     },
 

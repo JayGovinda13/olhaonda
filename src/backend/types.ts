@@ -82,6 +82,41 @@ export type AdminStats = {
   favorites: number
   openReports: number
 }
+/** Uma linha de ranking do painel de acessos (página, pico, origem, aparelho...). */
+export type TrafficRow = { key: string; views: number; visitors?: number }
+export type TrafficTotals = { views: number; visitors: number; visits: number }
+/** Painel de acessos do administrador (visitantes contados por dia, sem cookies). */
+export type AdminTraffic = {
+  from: string
+  to: string
+  totals: TrafficTotals & { now: number }
+  /** mesmo número de dias logo antes, para comparar */
+  previous: TrafficTotals
+  daily: { date: string; views: number; visitors: number }[]
+  /** visualizações por hora do dia (0 a 23, horário de Brasília) */
+  hours: number[]
+  pages: TrafficRow[]
+  spots: TrafficRow[]
+  /** domínio de origem na primeira página da visita; '' = direto */
+  sources: TrafficRow[]
+  campaigns: TrafficRow[]
+  devices: TrafficRow[]
+  browsers: TrafficRow[]
+  systems: TrafficRow[]
+}
+export type TrafficEnv = 'production' | 'staging' | 'development'
+/** O que o site manda a cada página vista (sem cookies e sem nada que identifique a pessoa). */
+export type PageView = {
+  env: TrafficEnv
+  path: string
+  referrer: string | null
+  utm: string | null
+  device: 'mobile' | 'tablet' | 'desktop'
+  browser: string
+  os: string
+  entry: boolean
+}
+
 export type AdminAction = 'liberou' | 'bloqueou' | 'editou' | 'apagou' | 'dispensou' | 'promoveu' | 'removeu'
 export type AdminOverview = {
   stats: AdminStats
@@ -302,6 +337,13 @@ export interface Backend {
     deleteUser(userId: string): Promise<void>
     /** Edita o nome e o apelido de uma pessoa (apelido vazio = sem apelido). */
     updateProfile(userId: string, name: string, username: string | null): Promise<void>
+    /** Painel de acessos (só administrador). days: 1 = hoje. */
+    traffic(days: number, env: TrafficEnv): Promise<AdminTraffic>
+  }
+
+  /** Medidor de acessos: registra uma página vista. Nunca lança erro. */
+  analytics: {
+    track(view: PageView): Promise<void>
   }
 
   /** Direitos do titular (LGPD): levar os dados e excluir a conta. */

@@ -7,7 +7,7 @@ import { consentStore, useConsent } from '../lib/consent'
 import { usePageMeta } from '../lib/meta'
 
 const CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) ?? 'privacidade@olhaonda.com'
-const UPDATED = '3 de dezembro de 2026'
+const UPDATED = '6 de dezembro de 2026'
 // Quem responde pelos dados (controlador). Preencha com o nome e o CNPJ/CPF reais antes de publicar.
 const CONTROLLER = (import.meta.env.VITE_PRIVACY_CONTROLLER as string | undefined) ?? 'OlhaOnda'
 
@@ -65,6 +65,14 @@ export default function PrivacyPage() {
             <li>
               <b>Localização</b>, só se você tocar em "pico mais perto de mim". Ela é usada no próprio navegador para
               achar o pico e não é enviada nem guardada por nós.
+            </li>
+            <li>
+              <b>Estatísticas de visitas</b> (medidor próprio, sem cookies): a cada página aberta registramos o endereço da página, o site de
+              onde você veio (só o domínio, como google.com), o tipo de aparelho, o navegador e o sistema. Para contar visitantes sem
+              cookies, o servidor gera um código a partir do IP e do navegador com uma chave que muda todo dia e é apagada no dia seguinte;
+              o IP não é guardado e o código não permite reconhecer você em outro dia. Os números são vistos só por quem administra o
+              site, em conjunto, para saber quais páginas e picos são mais usados. Base legal: legítimo interesse. Ficam no Supabase (nosso
+              banco de dados) por até 13 meses.
             </li>
             <li>
               <b>Previsões</b>: para buscar os dados de ondas e tempo, o site consulta a Open-Meteo com as coordenadas
