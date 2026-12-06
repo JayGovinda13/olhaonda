@@ -85,7 +85,7 @@ export function MentionField({ value, onChange, onKeyDown, ...rest }: Props) {
         onClick={(e) => detect(value, (e.target as HTMLTextAreaElement).selectionStart ?? value.length)}
         onBlur={() => setTimeout(() => setToken(null), 120)}
         inputRef={box}
-        helperText={rest.helperText ?? 'Digite @ para marcar alguém'}
+        helperText={rest.helperText ?? 'Digite @ para marcar alguém · **negrito**, *itálico*, - lista'}
       />
       {open && (
         <Paper elevation={6} role="listbox" aria-label="Pessoas para marcar" sx={{ position: 'absolute', left: 0, right: 0, top: 'calc(100% - 22px)', zIndex: 20, borderRadius: '14px', overflow: 'hidden', bgcolor: brand.sand, backgroundImage: 'none', border: `1px solid ${alpha(brand.purple, 0.18)}` }}>
