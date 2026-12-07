@@ -1,13 +1,21 @@
 import { useEffect } from 'react'
 import { ADSENSE_CLIENT } from '../config/ads'
+import { hasPicoText } from '../content/picos'
 import { useConsent, type Consent } from './consent'
 
 /**
- * Só estas páginas têm conteúdo próprio de verdade (previsão de um pico e artigos do guia) e podem mostrar anúncios.
- * Home (escolha do pico), lista do guia, cadastro, entrada, fórum fechado, perfil, admin, erros, avisos e "página não
+ * Só páginas com texto próprio de verdade podem mostrar anúncios:
+ *  - artigos do guia (/guia/<slug>)
+ *  - picos que têm texto escrito à mão em src/content/picos.ts (a previsão sozinha, com o parágrafo de modelo
+ *    que se repete em todos os picos, conta como conteúdo de baixo valor para o AdSense)
+ * Home (escolha do pico), lista do guia, fórum, cadastro, entrada, perfil, admin, erros, avisos e "página não
  * encontrada" NUNCA têm anúncio: o AdSense não permite anúncios em telas sem conteúdo do editor, de navegação ou de fluxo.
  */
-export const adsAllowed = (pathname: string) => /^\/(pico|guia)\/[^/]+\/?$/.test(pathname)
+export function adsAllowed(pathname: string) {
+  if (/^\/guia\/[^/]+\/?$/.test(pathname)) return true
+  const pico = pathname.match(/^\/pico\/([^/]+)\/?$/)
+  return Boolean(pico && hasPicoText(pico[1]))
+}
 
 type AdsQueue = unknown[] & { requestNonPersonalizedAds?: number }
 

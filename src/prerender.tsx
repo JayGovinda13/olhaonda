@@ -11,9 +11,11 @@ import { Box, CssBaseline, Link, Stack, ThemeProvider, Typography } from '@mui/m
 import type { ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter, Link as RouterLink, Route, Routes, useParams } from 'react-router'
+import { HomeAbout } from './components/home/HomeAbout'
+import { HOME_META } from './content/home'
 import { SpotAbout } from './components/SpotAbout'
 import { GUIA } from './content/guia'
-import { STATE_NAMES } from './data/hierarchy'
+import { STATE_NAMES, states } from './data/hierarchy'
 import { SPOTS } from './data/spots'
 import { recordSsrMeta, ssrMeta, type PageMeta } from './lib/meta'
 import AboutPage from './pages/AboutPage'
@@ -22,6 +24,45 @@ import GuiaPage from './pages/GuiaPage'
 import PrivacyPage from './pages/PrivacyPage'
 import RulesPage from './pages/RulesPage'
 import { theme } from './theme'
+
+/** Home: apresentação, estados cobertos e os artigos do guia (o mapa e a escolha do pico carregam no navegador). */
+function HomeStatic() {
+  recordSsrMeta(HOME_META)
+  return (
+    <Stack spacing={3}>
+      <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 30, md: 38 } }}>
+        Previsão de ondas para surf e bodyboard
+      </Typography>
+      <HomeAbout />
+      <Box component="section">
+        <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
+          Onde temos previsão
+        </Typography>
+        <Typography sx={{ opacity: 0.88 }}>
+          {states()
+            .map((s) => `${s.name} (${s.count} picos)`)
+            .join(', ')}
+          .
+        </Typography>
+      </Box>
+      <Box component="section">
+        <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
+          Guia da previsão de ondas
+        </Typography>
+        <Box component="ul" sx={{ pl: 3, m: 0 }}>
+          {GUIA.map((a) => (
+            <li key={a.slug}>
+              <Link component={RouterLink} to={`/guia/${a.slug}`} sx={{ fontWeight: 700 }}>
+                {a.title}
+              </Link>
+              : {a.description}
+            </li>
+          ))}
+        </Box>
+      </Box>
+    </Stack>
+  )
+}
 
 /** Texto fixo de cada pico (a previsão ao vivo carrega depois, no navegador). */
 function PicoStatic({ id }: { id: string }) {
@@ -68,7 +109,7 @@ function Shell({ children }: { children: ReactNode }) {
   )
 }
 
-/** Endereços pré-renderizados. */
+/** Endereços pré-renderizados (a home é tratada à parte no vite.config.ts: o index.html também é a casca das outras telas). */
 export const PATHS = [
   '/guia',
   ...GUIA.map((a) => `/guia/${a.slug}`),
@@ -86,6 +127,7 @@ export function render(path: string): { html: string; meta: PageMeta } {
       <MemoryRouter initialEntries={[path]}>
         <Shell>
           <Routes>
+            <Route path="/" element={<HomeStatic />} />
             <Route path="/guia" element={<GuiaPage />} />
             <Route path="/guia/:slug" element={<GuiaArtigoPage />} />
             <Route path="/sobre" element={<AboutPage />} />

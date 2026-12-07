@@ -2,7 +2,9 @@ import { Box, Breadcrumbs, Button, ButtonBase, Link, Paper, Stack, Typography, u
 import { useTheme } from '@mui/material/styles'
 import { ArrowLeft, ArrowRight, Position } from 'iconoir-react'
 import { useMemo, useRef, useState } from 'react'
-import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { HomeAbout } from '../components/home/HomeAbout'
+import { HOME_META } from '../content/home'
 import { HomeMap, type MapItem } from '../components/home/HomeMap'
 import { Wordmark } from '../components/Logo'
 import { SpotPicker } from '../components/SpotPicker'
@@ -81,12 +83,7 @@ export default function HomePage() {
   const cityList = useMemo(() => (uf ? cities(uf) : []), [uf])
   const spotList = useMemo(() => (uf && city ? spotsIn(uf, city) : []), [uf, city])
 
-  usePageMeta({
-    title: 'OlhaOnda · Previsão de ondas para surf e bodyboard',
-    description:
-      'Previsão de ondas de 14 dias, grátis, para surf e bodyboard em SC, SP, RJ, ES, BA, AL, PE, CE e AP: Florianópolis, Garopaba, Ubatuba, Maresias, Guarujá, Saquarema, Arpoador, Búzios, Itaúnas, Regência, Maceió, Salvador, Itacaré, Praia do Francês, Porto de Galinhas, Maracaípe, Paracuru, Jericoacoara e mais. Swell, vento, maré e tempo.',
-    path: '/',
-  })
+  usePageMeta(HOME_META)
 
   const go = (s: Spot | null) => s && navigate(`/pico/${s.id}`)
   const setLevel = (next: { uf?: string | null; cidade?: string | null }) => {
@@ -369,27 +366,7 @@ export default function HomePage() {
         </Paper>
       </Box>
 
-      <Paper component="section" aria-labelledby="home-sobre" sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-        <Typography id="home-sobre" variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
-          A previsão da onda no seu pico
-        </Typography>
-        <Typography sx={{ opacity: 0.88, mb: 1.5 }}>
-          O OlhaOnda é uma previsão de ondas feita para surfistas e bodyboarders do litoral brasileiro. Em vez de mostrar só a altura do mar aberto, ele leva o
-          swell até cada pico, considerando para onde a praia olha e o período das ondas, e mostra o tamanho que a onda deve ter quando quebra, hora a hora e para até 14
-          dias. A página de cada pico traz também o vento terral ou maral, a maré no padrão da Marinha, o tempo, a fase da lua e a força da onda em quilojoules.
-        </Typography>
-        <Typography sx={{ opacity: 0.88, mb: 1.5 }}>
-          Escolha o estado, a cidade e a praia acima, ou toque em &quot;Perto de mim&quot; para ver os picos num raio de 10 km. Os dados vêm dos modelos de onda ECMWF
-          WAM, Météo-France MFWAM e NOAA GFS-Wave, combinados pela Open-Meteo. Toda previsão é uma estimativa: confira o mar antes de entrar.
-        </Typography>
-        <Typography variant="body2" sx={{ opacity: 0.85 }}>
-          Para entender cada número, leia o{' '}
-          <Link component={RouterLink} to="/guia" sx={{ fontWeight: 700 }}>
-            guia da previsão de ondas
-          </Link>
-          : como ler o swell, o período e a direção, como a altura no pico é calculada e o que o vento e a maré mudam.
-        </Typography>
-      </Paper>
+      <HomeAbout />
     </Stack>
   )
 }
