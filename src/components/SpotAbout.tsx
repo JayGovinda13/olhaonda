@@ -1,5 +1,6 @@
 import { Link, Paper, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router'
+import { PICO_TEXTS } from '../content/picos'
 import { STATE_NAMES } from '../data/hierarchy'
 import type { Spot } from '../data/spots'
 import { tidePortFor } from '../../supabase/functions/_shared/core/tidePorts.ts'
@@ -25,6 +26,11 @@ export function SpotAbout({ spot }: { spot: Spot }) {
       <Typography id="sobre-pico" variant="h6" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
         Sobre {spot.name}
       </Typography>
+      {PICO_TEXTS[spot.id]?.map((t) => (
+        <Typography key={t} sx={{ opacity: 0.88, mb: 1.25 }}>
+          {t}
+        </Typography>
+      ))}
       <Typography sx={{ opacity: 0.88, mb: 1.25 }}>
         {spot.name} é {KIND[spot.kind] ?? 'um pico'} em {spot.city}, {state}, voltada para o {dirName(f)} ({f}°).
         {spot.note ? ` ${spot.note}${/[.!?]$/.test(spot.note) ? '' : '.'}` : ''}

@@ -147,22 +147,36 @@ function prerender(mode: string, siteUrl: string): Plugin {
           render: (p: string) => { html: string; meta: { title: string; description: string; path: string } }
         }
         const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
-        for (const path of mod.PATHS) {
-          const { html, meta } = mod.render(path)
+        const withMeta = (html: string, meta: { title: string; description: string; path: string }) => {
           const url = siteUrl + meta.path
-          const page = shell
+          return html
             .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
             .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(meta.description)}"`)
             .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`)
             .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`)
             .replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(meta.title)}"`)
             .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(meta.description)}"`)
-            .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+        }
+        for (const path of mod.PATHS) {
+          const { html, meta } = mod.render(path)
+          const page = withMeta(shell, meta).replace('<div id="root"></div>', `<div id="root">${html}</div>`)
           const dir = join(outDir, path)
           mkdirSync(dir, { recursive: true })
           writeFileSync(join(dir, 'index.html'), page)
         }
-        console.log(`[olhaonda] pré-render: ${mod.PATHS.length} páginas com conteúdo no HTML`)
+        // Home: o index.html também é a casca de todas as outras telas (rewrite). O texto da home vai marcado e um
+        // script no <head> o esconde quando o endereço não é "/", para não aparecer de relance em outra tela.
+        const home = mod.render('/')
+        writeFileSync(
+          join(outDir, 'index.html'),
+          withMeta(shell, home.meta)
+            .replace(
+              '</head>',
+              `    <style>.oo-not-home [data-oo-home]{display:none}</style>\n    <script>if (location.pathname !== '/') document.documentElement.classList.add('oo-not-home')</script>\n  </head>`,
+            )
+            .replace('<div id="root"></div>', `<div id="root"><div data-oo-home>${home.html}</div></div>`),
+        )
+        console.log(`[olhaonda] pré-render: home + ${mod.PATHS.length} páginas com conteúdo no HTML`)
       } finally {
         await server.close()
       }
