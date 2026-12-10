@@ -10,6 +10,7 @@ import { notifyAlertsChanged } from '../lib/alertsBus'
 import { utmMetadata } from '../lib/utm'
 import { TERMS_VERSION } from './types'
 import type { AdminOverview, AdminTraffic, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
+import { sendAccessLink } from './otp'
 
 type Row = Record<string, unknown>
 
@@ -182,7 +183,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         return () => data.subscription.unsubscribe()
       },
       async signInWithEmail(email) {
-        check(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } }))
+        await sendAccessLink(sb.auth, email, redirectTo())
       },
       async signInWithPassword(email, password) {
         const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password })

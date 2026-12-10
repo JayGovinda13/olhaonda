@@ -99,7 +99,20 @@ export function SignInDialog({ open, reason, onClose }: { open: boolean; reason?
                   </>
                 ) : (
                   <>
-                    Enviamos um link de acesso para <b>{email}</b>. Abra seu e-mail neste aparelho para entrar.
+                    Se existir uma conta com <b>{email}</b>, enviamos um link de acesso. Abra seu e-mail neste aparelho (veja também o spam). Ainda não tem conta?{' '}
+                    <Box
+                      component="a"
+                      href="/cadastro"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        onClose()
+                        softNavigate('/cadastro')
+                      }}
+                      sx={{ fontWeight: 800, color: 'inherit' }}
+                    >
+                      Crie a sua
+                    </Box>
+                    .
                   </>
                 )}
               </Alert>
