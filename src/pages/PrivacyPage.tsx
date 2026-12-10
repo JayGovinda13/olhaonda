@@ -2,12 +2,13 @@ import { Box, Button, Link, Paper, Stack, Typography } from '@mui/material'
 import { type ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { ADS_ENABLED } from '../config/ads'
+import { PIXEL_ENABLED } from '../config/pixel'
 import { FEATURES, HAS_COMMUNITY } from '../config/env'
 import { consentStore, useConsent } from '../lib/consent'
 import { usePageMeta } from '../lib/meta'
 
 const CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) ?? 'privacidade@olhaonda.com'
-const UPDATED = '6 de dezembro de 2026'
+const UPDATED = '10 de dezembro de 2026'
 // Quem responde pelos dados (controlador). Preencha com o nome e o CNPJ/CPF reais antes de publicar.
 const CONTROLLER = (import.meta.env.VITE_PRIVACY_CONTROLLER as string | undefined) ?? 'OlhaOnda'
 
@@ -63,6 +64,11 @@ export default function PrivacyPage() {
               Esses dados não saem do seu aparelho.
             </li>
             <li>
+              <b>Origem da visita</b>: se você chegar por um link de campanha (com parâmetros "utm" no endereço), guardamos no seu
+              navegador o nome da origem e da campanha e a data dessa primeira visita.
+              {HAS_COMMUNITY ? ' Se você criar uma conta, essas informações são gravadas junto dela, para sabermos quais campanhas trazem cadastros.' : ' Esses dados não saem do seu aparelho.'} Base legal: legítimo interesse.
+            </li>
+            <li>
               <b>Localização</b>, só se você tocar em "pico mais perto de mim". Ela é usada no próprio navegador para
               achar o pico e não é enviada nem guardada por nós.
             </li>
@@ -104,6 +110,21 @@ export default function PrivacyPage() {
           </ul>
         </Section>
 
+        {PIXEL_ENABLED && (
+          <Section title="Pixel da Meta (Facebook e Instagram)">
+            <p>
+              Para medir e direcionar nossas campanhas, usamos o Pixel da Meta, só depois que você aceita os cookies. Ele informa à Meta
+              as páginas abertas, o pico visto e que um cadastro foi concluído, junto com dados técnicos como endereço IP, navegador e
+              cookies da própria Meta. Não enviamos seu nome, e-mail ou telefone. A Meta pode ligar essas visitas à sua conta no
+              Facebook ou no Instagram e usá-las para mostrar anúncios, conforme a{' '}
+              <Link href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener" color="secondary">
+                política de privacidade da Meta
+              </Link>
+              . Base legal: o seu consentimento, que você pode retirar a qualquer momento no botão "Mudar escolha".
+            </p>
+          </Section>
+        )}
+
         <Section title="Anúncios e cookies do Google">
           <p>
             Exibimos anúncios do Google AdSense. Fornecedores terceiros, incluindo o Google, usam cookies para veicular
@@ -125,11 +146,15 @@ export default function PrivacyPage() {
             Aqui no OlhaOnda, nenhum script de anúncio é carregado antes da sua escolha. Se você optar por "só não
             personalizados", pedimos ao Google anúncios sem perfil de interesses.
           </p>
-          {ADS_ENABLED && (
+          {(ADS_ENABLED || PIXEL_ENABLED) && (
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'center' } }}>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 Sua escolha atual:{' '}
-                {consent === 'granted' ? 'anúncios personalizados' : consent === 'denied' ? 'só não personalizados' : 'ainda não escolhida'}
+                {consent === 'granted'
+                  ? PIXEL_ENABLED ? 'cookies aceitos' : 'anúncios personalizados'
+                  : consent === 'denied'
+                    ? PIXEL_ENABLED ? 'cookies recusados' : 'só não personalizados'
+                    : 'ainda não escolhida'}
               </Typography>
               <Button size="small" variant="outlined" onClick={() => consentStore.set(null)} sx={{ borderRadius: 99 }}>
                 Mudar escolha
@@ -164,6 +189,11 @@ export default function PrivacyPage() {
               <li>
                 <b>Open-Meteo</b> (previsão): recebe só as coordenadas do pico.
               </li>
+              {PIXEL_ENABLED && (
+                <li>
+                  <b>Meta (Pixel)</b>: com o seu consentimento, recebe os dados de navegação descritos acima.
+                </li>
+              )}
               {FEATURES.whatsapp && (
                 <li>
                   <b>Meta (WhatsApp)</b>: recebe seu número e o texto dos avisos que você pediu.
