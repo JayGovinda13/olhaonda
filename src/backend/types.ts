@@ -2,6 +2,7 @@
 import type { AlertEventType, AlertState } from '../../supabase/functions/_shared/core/alerts.ts'
 import type { SpotPrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import type { DailySummary } from '../../supabase/functions/_shared/core/summary.ts'
+import type { Utm } from '../lib/utm'
 
 export type Modality = 'surf' | 'bodyboard' | 'ambos'
 export type Level = 'iniciante' | 'intermediario' | 'avancado'
@@ -138,6 +139,8 @@ export type SignUpInput = {
   city: string
   modality: Modality
   level: Level
+  /** Campanha da primeira visita (UTMs), quando houver. */
+  utm?: Utm | null
 }
 
 export type ProfilePatch = Partial<Pick<Profile, 'name' | 'username' | 'city' | 'modality' | 'level' | 'bio'>>

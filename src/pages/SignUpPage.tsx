@@ -26,6 +26,8 @@ import { SPOTS_BY_PLACE } from '../data/hierarchy'
 import { resetDemoAlerts } from '../hooks/useDemoAlerts'
 import { setPendingFavorites, useFavorites } from '../hooks/useFavorites'
 import { usePageMeta } from '../lib/meta'
+import { pixel } from '../lib/pixel'
+import { firstTouch } from '../lib/utm'
 import { alpha, brand } from '../theme'
 import { DEFAULT_PREFS } from '../../supabase/functions/_shared/core/prefs.ts'
 
@@ -107,7 +109,8 @@ export default function SignUpPage() {
     setBusy(true)
     setError(null)
     try {
-      const r = await backend.auth.signUp({ name, username: handle, email, password, city, modality, level })
+      const r = await backend.auth.signUp({ name, username: handle, email, password, city, modality, level, utm: firstTouch() })
+      pixel?.completeRegistration() // vale para os dois caminhos abaixo; não leva dado nenhum
       if (r.needsConfirmation) {
         setPendingFavorites(spots)
         setConfirm(email)

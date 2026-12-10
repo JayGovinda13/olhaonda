@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { isChunkError, reloadOnce } from './lib/chunkReload'
+import { captureFirstTouch } from './lib/utm'
 import { theme } from './theme'
 
 window.addEventListener('vite:preloadError', (e) => {
@@ -13,6 +14,8 @@ window.addEventListener('vite:preloadError', (e) => {
 window.addEventListener('unhandledrejection', (e) => {
   if (isChunkError(e.reason)) reloadOnce()
 })
+
+captureFirstTouch()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

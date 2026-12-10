@@ -12,7 +12,8 @@
     "lint": "oxlint src supabase/functions/_shared/core",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "build:ci": "node scripts/ci-build.mjs"
+    "build:ci": "node scripts/ci-build.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

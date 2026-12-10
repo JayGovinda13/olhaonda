@@ -7,6 +7,7 @@ import { EMPTY_ALERT, type AlertState } from '../../supabase/functions/_shared/c
 import type { SpotPrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { normalizePrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { notifyAlertsChanged } from '../lib/alertsBus'
+import { utmMetadata } from '../lib/utm'
 import { TERMS_VERSION } from './types'
 import type { AdminOverview, AdminTraffic, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
 
@@ -201,6 +202,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
               modality: input.modality,
               level: input.level,
               terms_version: TERMS_VERSION, // aceite da política de privacidade e das regras (LGPD)
+              ...utmMetadata(input.utm), // o gatilho record_signup_attribution grava a origem
             },
           },
         })

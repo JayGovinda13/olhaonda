@@ -22,6 +22,7 @@ import { summarizeDays } from '../lib/days'
 import { surfEstimate } from '../lib/breaking'
 import { useAdsenseWhenReady } from '../lib/adsense'
 import { usePageMeta } from '../lib/meta'
+import { usePixelViewContent } from '../lib/pixel'
 import NotFoundPage from './NotFoundPage'
 import { currentHourIndex, dayLabel, fmt } from '../lib/surf'
 
@@ -65,6 +66,7 @@ export default function ForecastPage() {
 
   // anúncios só depois que a previsão aparece (nunca sobre o carregamento ou a tela de erro)
   useAdsenseWhenReady(Boolean(found) && forecast.status === 'ready')
+  usePixelViewContent(found?.id)
 
   const pickDay = (date: string) => {
     if (!hours) return
