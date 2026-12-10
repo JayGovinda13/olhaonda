@@ -2,10 +2,12 @@
 
 ## Ligar
 
-1. Cadastre `VITE_META_PIXEL_ID` (só o número) no ambiente de produção da hospedagem e **faça um novo build**
+1. **OBRIGATÓRIO, antes de preencher `VITE_META_PIXEL_ID`:** no Gerenciador de Eventos, abra o Pixel >
+   Configurações e **desligue a "Correspondência avançada automática"**. O `autoConfig=false` do código
+   não garante isso. A tela `/cadastro` mostra nome e e-mail, e a política de privacidade diz que não
+   enviamos esses dados.
+2. Cadastre `VITE_META_PIXEL_ID` (só o número) no ambiente de produção da hospedagem e **faça um novo build**
    (a variável entra no JavaScript na hora do build).
-2. No Gerenciador de Eventos, deixe a **Correspondência avançada automática desligada**
-   (Configurações do Pixel). Ela lê e-mail e nome nos formulários, e o site não envia dado pessoal.
 3. Vazio = desligado: nenhum script e o aviso de cookies continua como antes.
 
 ## Eventos
@@ -43,6 +45,9 @@ group by 1, 2, 3, 4 order by cadastros desc;
 ## Limites
 
 - Quem recusa os cookies (ou usa bloqueador) não aparece no Pixel; as UTMs continuam sendo gravadas.
-- Contas criadas por "Entrar sem senha" ou Google não passam pelo formulário: sem evento e sem UTM.
+- `CompleteRegistration` conta o cadastro enviado, **antes** da confirmação do e-mail. Quem não confirma
+  também conta no Pixel (aceito pelo CTO); a consulta acima separa os `confirmados`.
+- Contas criadas pelo Google (ou por "Entrar sem senha", até a correção `fix/otp-sem-criar-conta` entrar)
+  não passam pelo formulário: sem evento e sem UTM.
 - Quem tenta se cadastrar com um e-mail já usado vê a mesma tela de confirmação e conta no Pixel (não no banco).
 - A origem é por navegador: ver o anúncio no app do Instagram e se cadastrar depois em outro navegador perde a UTM.
