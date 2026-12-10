@@ -65,6 +65,7 @@ export default function SignUpPage() {
   const [touchedUser, setTouchedUser] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [password2, setPassword2] = useState('')
   const [city, setCity] = useState('')
   const [modality, setModality] = useState<Modality>('surf')
   const [level, setLevel] = useState<Level>('intermediario')
@@ -106,6 +107,7 @@ export default function SignUpPage() {
     e.preventDefault()
     if (!validHandle || handleTaken) return setError('Escolha um apelido válido e livre.')
     if (password.length < 8) return setError('A senha precisa ter pelo menos 8 caracteres.')
+    if (password !== password2) return setError('As senhas não conferem. Digite a mesma senha nos dois campos.')
     setBusy(true)
     setError(null)
     try {
@@ -199,6 +201,16 @@ export default function SignUpPage() {
             autoComplete="new-password"
             helperText="Pelo menos 8 caracteres"
             error={!!password && password.length < 8}
+          />
+          <TextField
+            label="Confirmar senha"
+            type="password"
+            required
+            value={password2}
+            onChange={(e) => setPassword2(e.target.value)}
+            autoComplete="new-password"
+            error={!!password2 && password2 !== password}
+            helperText={!!password2 && password2 !== password ? 'As senhas não conferem' : 'Digite a senha de novo'}
           />
           <TextField label="Cidade onde você mora" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" slotProps={{ htmlInput: { maxLength: 60 } }} />
 
