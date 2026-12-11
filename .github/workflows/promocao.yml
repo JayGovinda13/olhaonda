@@ -1,0 +1,30 @@
+# Só a `staging` (já testada em staging.olhaonda.com) entra na `main`.
+# Exceção: correção urgente com o rótulo `hotfix`. Ver docs/fluxo-staging-producao.md.
+# Para valer como trava, marque este check como obrigatório na proteção da `main`.
+name: Promoção vem do staging
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+
+jobs:
+  origem:
+    name: Promoção vem do staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir a branch de origem
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HOTFIX: ${{ contains(github.event.pull_request.labels.*.name, 'hotfix') }}
+        run: |
+          if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$HEAD_REF" = "staging" ]; then
+            echo "Promoção da staging: ok."
+          elif [ "$HOTFIX" = "true" ]; then
+            echo "::warning::Hotfix direto na main. Depois de mesclar, leve a main de volta para a staging."
+          else
+            echo "::error::PR para a main precisa vir da branch staging (teste em staging.olhaonda.com antes). Abra o PR para a staging, ou use o rótulo hotfix numa urgência."
+            exit 1
+          fi
