@@ -216,7 +216,7 @@ function save() {
   }
 }
 /** Medidor de acessos na demonstração: só as páginas vistas nesta aba (some ao recarregar). */
-const views: (PageView & { at: number })[] = []
+const views: (PageView & { at: number; member: boolean })[] = []
 
 function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
   const dayOf = (t: number) => new Date(t - 3 * 3600_000).toISOString().slice(0, 10)
@@ -225,9 +225,9 @@ function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
   const mine = views.filter((v) => v.env === env)
   const cur = mine.filter((v) => v.at >= start)
   const prev = mine.filter((v) => v.at >= prevStart && v.at < start)
-  // na demonstração há um só visitante (este navegador)
-  const totals = (l: typeof views) => ({ views: l.length, visitors: new Set(l.map((v) => dayOf(v.at))).size, visits: l.filter((v) => v.entry).length })
-  const rank = (l: typeof views, key: (v: PageView) => string | null, limit = 20) => {
+  // na demonstração há um só visitante (este navegador) e nenhum cadastro com data
+  const totals = (l: typeof views) => ({ views: l.length, visitors: new Set(l.map((v) => dayOf(v.at))).size, visits: l.filter((v) => v.entry).length, signups: 0 })
+  const rank = (l: typeof views, key: (v: (typeof views)[number]) => string | null | undefined, limit = 20) => {
     const m = new Map<string, number>()
     for (const v of l) {
       const k = key(v)
@@ -237,25 +237,62 @@ function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
   }
   const hours = Array.from({ length: 24 }, () => 0)
   for (const v of cur) hours[new Date(v.at - 3 * 3600_000).getUTCHours()]++
+  const weekdays = Array.from({ length: 7 }, () => 0)
+  for (const v of cur) weekdays[new Date(v.at - 3 * 3600_000).getUTCDay()]++
+  // visitas: 30 min parado começa outra
+  const sessions: { pages: number; secs: number }[] = []
+  let last = -Infinity
+  for (const v of cur) {
+    if (v.at - last > 30 * 60_000 || dayOf(v.at) !== dayOf(last)) sessions.push({ pages: 0, secs: 0 })
+    else sessions[sessions.length - 1].secs += (v.at - last) / 1000
+    sessions[sessions.length - 1].pages++
+    last = v.at
+  }
   return {
     from: today(days - 1),
     to: today(),
-    totals: { ...totals(cur), now: cur.some((v) => v.at > Date.now() - 30 * 60_000) ? 1 : 0 },
+    totals: {
+      ...totals(cur),
+      now: cur.some((v) => v.at > Date.now() - 30 * 60_000) ? 1 : 0,
+      sessions: sessions.length,
+      bounces: sessions.filter((x) => x.pages === 1).length,
+      avgSeconds: sessions.length ? Math.round(sessions.reduce((t, x) => t + x.secs, 0) / sessions.length) : 0,
+      memberViews: cur.filter((v) => v.member).length,
+      guestViews: cur.filter((v) => !v.member).length,
+    },
     previous: totals(prev),
     daily: Array.from({ length: days }, (_, i) => {
       const date = today(days - 1 - i)
       const n = cur.filter((v) => dayOf(v.at) === date).length
-      return { date, views: n, visitors: n ? 1 : 0 }
+      return { date, views: n, visitors: n ? 1 : 0, signups: 0 }
     }),
     hours,
+    weekdays,
     pages: rank(cur, (v) => v.path),
+    entries: rank(cur.filter((v) => v.entry), (v) => v.path, 15),
+    sections: rank(cur, (v) => sectionOf(v.path)),
     spots: rank(cur, (v) => v.path.match(/^\/pico\/([^/]+)/)?.[1] ?? null),
     sources: rank(cur.filter((v) => v.entry), (v) => v.referrer ?? '', 15),
     campaigns: rank(cur.filter((v) => v.entry), (v) => v.utm, 10),
+    mediums: rank(cur.filter((v) => v.entry), (v) => v.utmMedium, 10),
+    campaignNames: rank(cur.filter((v) => v.entry), (v) => v.utmCampaign, 10),
+    signupSources: [],
     devices: rank(cur, (v) => v.device),
     browsers: rank(cur, (v) => v.browser, 8),
     systems: rank(cur, (v) => v.os, 8),
   }
+}
+
+/** Mesma divisão por seção que o banco faz em admin_traffic. */
+function sectionOf(path: string) {
+  if (path === '/') return 'inicio'
+  if (/^\/pico\/[^/]+\/forum/.test(path) || /^\/forum(\/|$)/.test(path)) return 'forum'
+  if (/^\/pico\//.test(path)) return 'previsao'
+  if (/^\/guia(\/|$)/.test(path)) return 'guia'
+  if (/^\/fotos(\/|$)/.test(path)) return 'fotos'
+  if (/^\/(cadastro|perfil|meus-picos|redefinir-senha)$/.test(path)) return 'conta'
+  if (/^\/(sobre|regras|privacidade)$/.test(path)) return 'institucional'
+  return 'outras'
 }
 
 const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 150))
@@ -726,7 +763,7 @@ export const demoBackend: Backend = {
 
   analytics: {
     async track(v) {
-      views.push({ ...v, at: Date.now() })
+      views.push({ ...v, at: Date.now(), member: !!db.me })
       if (views.length > 5000) views.shift()
     },
   },

@@ -448,6 +448,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
             p_browser: v.browser,
             p_os: v.os,
             p_entry: v.entry,
+            p_medium: v.utmMedium ?? null,
+            p_campaign: v.utmCampaign ?? null,
           })
         } catch {
           /* o medidor nunca atrapalha a navegação */

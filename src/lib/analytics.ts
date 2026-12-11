@@ -85,12 +85,15 @@ function send(pathname: string) {
   last = pathname
   const entry = first
   first = false
-  const utm = entry ? new URLSearchParams(location.search).get('utm_source') : null
+  const q = entry ? new URLSearchParams(location.search) : null
+  const utm = q?.get('utm_source') ?? null
   void backend.analytics.track({
     env: APP_ENV,
     path: pathname,
     referrer: entry ? referrerHost() : null,
     utm,
+    utmMedium: q?.get('utm_medium') ?? null,
+    utmCampaign: q?.get('utm_campaign') ?? null,
     device: device(ua),
     browser: browser(ua),
     os: os(ua),

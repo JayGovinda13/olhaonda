@@ -131,22 +131,44 @@ export type AdminStats = {
 }
 /** Uma linha de ranking do painel de acessos (página, pico, origem, aparelho...). */
 export type TrafficRow = { key: string; views: number; visitors?: number }
-export type TrafficTotals = { views: number; visitors: number; visits: number }
+export type TrafficTotals = { views: number; visitors: number; visits: number; signups: number }
 /** Painel de acessos do administrador (visitantes contados por dia, sem cookies). */
 export type AdminTraffic = {
   from: string
   to: string
-  totals: TrafficTotals & { now: number }
+  totals: TrafficTotals & {
+    now: number
+    /** visitas reconstruídas (mesmo visitante no dia; 30 min parado = visita nova) */
+    sessions: number
+    /** dessas, as que viram uma página só */
+    bounces: number
+    /** tempo médio por visita, em segundos (da primeira à última página; o tempo na última não entra) */
+    avgSeconds: number
+    /** visualizações com a conta aberta e sem conta (as de antes desse registro não entram em nenhuma) */
+    memberViews: number
+    guestViews: number
+  }
   /** mesmo número de dias logo antes, para comparar */
   previous: TrafficTotals
-  daily: { date: string; views: number; visitors: number }[]
+  daily: { date: string; views: number; visitors: number; signups: number }[]
   /** visualizações por hora do dia (0 a 23, horário de Brasília) */
   hours: number[]
+  /** visualizações por dia da semana (0 = domingo) */
+  weekdays: number[]
   pages: TrafficRow[]
+  /** primeira página da visita */
+  entries: TrafficRow[]
+  /** inicio, previsao, forum, guia, fotos, conta, institucional, outras */
+  sections: TrafficRow[]
   spots: TrafficRow[]
   /** domínio de origem na primeira página da visita; '' = direto */
   sources: TrafficRow[]
+  /** utm_source, utm_medium e utm_campaign na chegada */
   campaigns: TrafficRow[]
+  mediums: TrafficRow[]
+  campaignNames: TrafficRow[]
+  /** cadastros no período por utm_source da primeira visita; '' = sem campanha */
+  signupSources: TrafficRow[]
   devices: TrafficRow[]
   browsers: TrafficRow[]
   systems: TrafficRow[]
@@ -158,6 +180,8 @@ export type PageView = {
   path: string
   referrer: string | null
   utm: string | null
+  utmMedium?: string | null
+  utmCampaign?: string | null
   device: 'mobile' | 'tablet' | 'desktop'
   browser: string
   os: string
