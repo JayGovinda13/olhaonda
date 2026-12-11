@@ -224,7 +224,9 @@ function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
   const prevStart = start - days * 86_400_000
   const mine = views.filter((v) => v.env === env)
   const cur = mine.filter((v) => v.at >= start)
-  const prev = mine.filter((v) => v.at >= prevStart && v.at < start)
+  // período anterior só até o mesmo horário, `days` dias antes
+  const prevUntil = Date.now() - days * 86_400_000
+  const prev = mine.filter((v) => v.at >= prevStart && v.at < prevUntil)
   // na demonstração há um só visitante (este navegador) e nenhum cadastro com data
   const totals = (l: typeof views) => ({ views: l.length, visitors: new Set(l.map((v) => dayOf(v.at))).size, visits: l.filter((v) => v.entry).length, signups: 0 })
   const rank = (l: typeof views, key: (v: (typeof views)[number]) => string | null | undefined, limit = 20) => {
@@ -261,6 +263,7 @@ function demoTraffic(days: number, env: PageView['env']): AdminTraffic {
       guestViews: cur.filter((v) => !v.member).length,
     },
     previous: totals(prev),
+    previousUntil: new Date(prevUntil).toISOString(),
     daily: Array.from({ length: days }, (_, i) => {
       const date = today(days - 1 - i)
       const n = cur.filter((v) => dayOf(v.at) === date).length

@@ -152,8 +152,10 @@ export type AdminTraffic = {
     memberViews: number
     guestViews: number
   }
-  /** mesmo número de dias logo antes, para comparar */
+  /** mesmo número de dias logo antes, até o mesmo horário de agora, para comparar */
   previous: TrafficTotals
+  /** fim do período anterior (agora menos os dias do período) */
+  previousUntil?: string
   daily: { date: string; views: number; visitors: number; signups: number }[]
   /** visualizações por hora do dia (0 a 23, horário de Brasília) */
   hours: number[]
