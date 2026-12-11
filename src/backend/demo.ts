@@ -361,11 +361,12 @@ export const demoBackend: Backend = {
   },
 
   forum: {
-    async listThreads({ category, spotId }) {
+    async listThreads({ category, spotId, kind, limit = 100 }) {
       return delay(
         db.threads
-          .filter((t) => (!category || t.category === category) && (!spotId || t.spotId === spotId))
-          .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt)),
+          .filter((t) => (!category || t.category === category) && (!spotId || t.spotId === spotId) && (!kind || t.kind === kind))
+          .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt))
+          .slice(0, limit),
       )
     },
     async getThread(id) {
