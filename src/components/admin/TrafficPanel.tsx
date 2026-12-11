@@ -1,7 +1,6 @@
 import { Alert, Box, Button, Chip, Paper, Skeleton, Stack, Tooltip, Typography } from '@mui/material'
 import { useEffect, useState, type ReactNode } from 'react'
 import { backend, type AdminTraffic, type TrafficEnv, type TrafficRow } from '../../backend'
-import { APP_ENV } from '../../config/env'
 import { ALL_SPOTS } from '../../data/spots'
 import { alpha, brand } from '../../theme'
 
@@ -12,11 +11,6 @@ const PERIODS = [
   [90, '90 dias'],
   [365, '12 meses'],
 ] as const
-
-const ENVS: [TrafficEnv, string][] = [
-  ['production', 'Produção'],
-  ['staging', 'Staging'],
-]
 
 const DEVICE: Record<string, string> = { mobile: 'Celular', tablet: 'Tablet', desktop: 'Computador' }
 
@@ -309,7 +303,8 @@ function Ranking({ rows, label, empty = 'Sem dados no período.', limit = 10 }: 
 /** Aba "Acessos" da administração: visitas do site sem cookies, por período. */
 export function TrafficPanel() {
   const [days, setDays] = useState<number>(30)
-  const [env, setEnv] = useState<TrafficEnv>(APP_ENV === 'staging' ? 'staging' : APP_ENV === 'development' && backend.mode === 'demo' ? 'development' : 'production')
+  // só há a produção: no modo demonstração (local) os acessos ficam guardados como "development"
+  const env: TrafficEnv = backend.mode === 'demo' ? 'development' : 'production'
   const key = `${days}|${env}`
   // resultado (ou erro) guardado com o filtro que o pediu: trocar o filtro já mostra "carregando"
   const [result, setResult] = useState<{ key: string; data?: AdminTraffic; error?: string } | null>(null)
@@ -331,8 +326,8 @@ export function TrafficPanel() {
   const chip = (on: boolean) => (on ? { bgcolor: brand.plum, color: brand.sand, fontWeight: 800, '&:hover': { bgcolor: brand.plum } } : { fontWeight: 700 })
   const t = data?.totals
   const p = data?.previous
-  // cadastros vêm do banco deste site: só fazem sentido no filtro do próprio ambiente
-  const showSignups = backend.mode === 'supabase' && (APP_ENV === 'development' || env === APP_ENV)
+  // cadastros vêm do banco do site: só aparecem com o Supabase ligado
+  const showSignups = backend.mode === 'supabase'
 
   return (
     <Stack spacing={2}>
@@ -340,11 +335,6 @@ export function TrafficPanel() {
         {PERIODS.map(([d, label]) => (
           <Chip key={d} label={label} clickable variant={days === d ? 'filled' : 'outlined'} onClick={() => setDays(d)} sx={chip(days === d)} />
         ))}
-        <Box sx={{ flex: 1 }} />
-        {backend.mode === 'supabase' &&
-          ENVS.map(([k, label]) => (
-            <Chip key={k} size="small" label={label} clickable variant={env === k ? 'filled' : 'outlined'} onClick={() => setEnv(k)} sx={chip(env === k)} />
-          ))}
       </Stack>
 
       {error && <Alert severity="error">{error}</Alert>}

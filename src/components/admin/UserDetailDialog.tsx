@@ -88,7 +88,7 @@ export function UserDetailDialog({ userId, onClose }: { userId: string; onClose:
             <Section title="Conta">
               <Row label="E-mail">{d.email}</Row>
               <Row label="Cadastro">{when(d.createdAt)}</Row>
-              <Row label="Último acesso">{when(d.lastSignInAt, 'nunca entrou depois do cadastro')}</Row>
+              <Row label="Último login">{when(d.lastSignInAt, 'nunca entrou depois do cadastro')}</Row>
               <Row label="E-mail confirmado em">{when(d.emailConfirmedAt, 'ainda não confirmou')}</Row>
               <Row label="Entra com">{d.signInMethods.length ? d.signInMethods.map((m) => METHOD[m] ?? m).join(', ') : '—'}</Row>
               <Row label="Aceite da política e regras">{d.termsAcceptedAt ? `${when(d.termsAcceptedAt)}${d.termsVersion ? ` · versão ${d.termsVersion}` : ''}` : 'sem registro'}</Row>

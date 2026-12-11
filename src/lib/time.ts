@@ -10,3 +10,8 @@ export function timeAgo(iso: string) {
   if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), 'day')
   return new Date(iso).toLocaleDateString('pt-BR')
 }
+
+/** "11/12/2026, 14:32" no horário de Brasília. */
+export function dateTime(iso: string) {
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
