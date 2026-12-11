@@ -49,7 +49,10 @@ export type AdminUser = {
   approvedAt: string | null
   role: 'user' | 'moderator' | 'admin'
   // só para o administrador (moderadores não recebem estes campos)
+  /** último login de verdade (senha, Google, link): não muda quando a sessão salva é renovada */
   lastSignInAt?: string | null
+  /** última vez que abriu o site com a conta aberta (gravada no máximo a cada 10 minutos) */
+  lastSeenAt?: string | null
   /** origem do cadastro (utm_source), quando a pessoa chegou por um link de campanha */
   source?: string | null
   threads?: number
@@ -80,6 +83,7 @@ export type AdminUserDetail = {
   email: string
   emailConfirmedAt: string | null
   lastSignInAt: string | null
+  lastSeenAt?: string | null
   signInMethods: string[]
   origin: { source: string | null; medium: string | null; campaign: string | null; content: string | null; term: string | null; firstSeenAt: string | null } | null
   forum: {
@@ -342,6 +346,8 @@ export interface Backend {
     requestPasswordReset(email: string): Promise<{ demoLink?: string }>
     /** A sessão atual veio de um link de redefinição de senha (só nela vale setNewPassword). */
     recoveryActive(): boolean
+    /** Marca que a conta aberta está usando o site agora (última visita, vista pelo administrador). */
+    touchSeen?(): Promise<void>
     /** Avisa quando a pessoa chega por um link de redefinição. */
     onRecovery(cb: () => void): () => void
     /** Define a nova senha SEM pedir a antiga; só vale na sessão aberta pelo link de redefinição. */

@@ -51,6 +51,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [apply])
 
+  // última visita: avisa o servidor quando a conta abre o site e quando a aba volta a ser usada (no máximo a cada 10 min)
+  const uid = user?.id
+  useEffect(() => {
+    if (!uid || !backend.auth.touchSeen) return
+    let last = 0
+    const touch = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 10 * 60_000) return
+      last = Date.now()
+      void backend.auth.touchSeen?.().catch(() => {})
+    }
+    touch()
+    document.addEventListener('visibilitychange', touch)
+    return () => document.removeEventListener('visibilitychange', touch)
+  }, [uid])
+
   const requireLogin = useCallback(
     (reason?: string) => {
       if (user) return Promise.resolve(true)
