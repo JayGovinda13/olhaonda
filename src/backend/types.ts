@@ -357,7 +357,8 @@ export interface Backend {
   }
 
   forum: {
-    listThreads(filter: { category?: ForumCategory | null; spotId?: string | null }): Promise<Thread[]>
+    /** kind: só tópicos de pessoas (user) ou só os resumos diários (daily); vazio = os dois. limit padrão 100. */
+    listThreads(filter: { category?: ForumCategory | null; spotId?: string | null; kind?: Thread['kind'] | null; limit?: number }): Promise<Thread[]>
     getThread(id: string): Promise<{ thread: Thread; posts: Post[] } | null>
     createThread(input: NewThread): Promise<Thread>
     reply(threadId: string, body: string): Promise<Post>

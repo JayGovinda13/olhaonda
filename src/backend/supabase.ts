@@ -284,10 +284,11 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
 
     forum: {
-      async listThreads({ category, spotId }) {
-        let q = sb.from('forum_threads_v').select('*').order('last_activity_at', { ascending: false }).limit(100)
+      async listThreads({ category, spotId, kind, limit = 100 }) {
+        let q = sb.from('forum_threads_v').select('*').order('last_activity_at', { ascending: false }).limit(limit)
         if (category) q = q.eq('category', category)
         if (spotId) q = q.eq('spot_id', spotId)
+        if (kind) q = q.eq('kind', kind)
         return (check(await q) as Row[]).map(toThread)
       },
       async getThread(id) {
