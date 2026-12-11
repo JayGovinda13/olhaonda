@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, Navigate } from 'react-router'
 import { useAuth } from '../auth/context'
 import { TrafficPanel } from '../components/admin/TrafficPanel'
+import { UserDetailDialog } from '../components/admin/UserDetailDialog'
 import { backend, type AdminAction, type AdminContent, type AdminOverview, type AdminReport, type AdminUser } from '../backend'
 import { ALL_SPOTS } from '../data/spots'
 import { usePageMeta } from '../lib/meta'
@@ -11,7 +12,10 @@ import { timeAgo } from '../lib/time'
 import { alpha, brand } from '../theme'
 
 type TabKey = 'resumo' | 'acessos' | 'denuncias' | 'mensagens' | 'pessoas' | 'historico'
-type Filter = 'active' | 'suspended' | 'staff' | 'all'
+type Filter = 'active' | 'suspended' | 'staff' | 'all' | 'unconfirmed' | 'reported' | 'quiet'
+type Sort = 'created' | 'lastSignIn' | 'activity'
+
+const activity = (u: AdminUser) => (u.threads ?? 0) + (u.posts ?? 0)
 
 const ACTION: Record<AdminAction, string> = {
   liberou: 'reativou a conta de',
@@ -290,14 +294,37 @@ function Messages({ items, act }: { items: AdminContent[]; act: (fn: () => Promi
 function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser[]; nominations: string[]; act: (fn: () => Promise<void>) => Promise<void>; reload: () => Promise<void>; isAdmin: boolean }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
+  const [sort, setSort] = useState<Sort>('created')
   const [editing, setEditing] = useState<AdminUser | null>(null)
+  const [viewing, setViewing] = useState<string | null>(null)
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase()
-    return users
-      .filter((u) => (filter === 'all' ? true : filter === 'active' ? !!u.approvedAt && u.role === 'user' : filter === 'suspended' ? !u.approvedAt && u.role === 'user' : u.role !== 'user'))
-      .filter((u) => !term || [u.name, u.username ?? '', u.email, u.city ?? ''].some((x) => x.toLowerCase().includes(term)))
-  }, [users, filter, q])
+    const match = (u: AdminUser) => {
+      switch (filter) {
+        case 'all':
+          return true
+        case 'active':
+          return !!u.approvedAt && u.role === 'user'
+        case 'suspended':
+          return !u.approvedAt && u.role === 'user'
+        case 'staff':
+          return u.role !== 'user'
+        case 'unconfirmed':
+          return !u.emailConfirmed
+        case 'reported':
+          return (u.reportsAgainst ?? 0) > 0
+        case 'quiet':
+          return activity(u) === 0 && (u.favorites ?? 0) === 0
+      }
+    }
+    const filtered = users
+      .filter(match)
+      .filter((u) => !term || [u.name, u.username ?? '', u.email, u.city ?? '', u.source ?? ''].some((x) => x.toLowerCase().includes(term)))
+    if (sort === 'lastSignIn') return [...filtered].sort((a, b) => (b.lastSignInAt ?? '').localeCompare(a.lastSignInAt ?? ''))
+    if (sort === 'activity') return [...filtered].sort((a, b) => activity(b) - activity(a) || (b.favorites ?? 0) - (a.favorites ?? 0))
+    return filtered
+  }, [users, filter, q, sort])
 
   return (
     <Stack spacing={1.5}>
@@ -309,6 +336,13 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
             ['active', 'Ativas'],
             ['suspended', 'Suspensas'],
             ['staff', 'Moderação'],
+            ...(isAdmin
+              ? ([
+                  ['unconfirmed', 'E-mail não confirmado'],
+                  ['reported', 'Com denúncias'],
+                  ['quiet', 'Sem atividade'],
+                ] as const)
+              : []),
           ] as const
         ).map(([k, label]) => (
           <Chip
@@ -321,9 +355,18 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
           />
         ))}
       </Stack>
-      <TextField size="small" placeholder="Buscar por nome, apelido, e-mail ou cidade" value={q} onChange={(e) => setQ(e.target.value)} fullWidth />
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+        <TextField size="small" placeholder={isAdmin ? 'Buscar por nome, apelido, e-mail, cidade ou origem' : 'Buscar por nome, apelido ou cidade'} value={q} onChange={(e) => setQ(e.target.value)} fullWidth />
+        {isAdmin && (
+          <TextField select size="small" label="Ordenar" value={sort} onChange={(e) => setSort(e.target.value as Sort)} sx={{ minWidth: 230 }} slotProps={{ select: { native: true } }}>
+            <option value="created">Cadastro mais recente</option>
+            <option value="lastSignIn">Último acesso</option>
+            <option value="activity">Mais ativas no fórum</option>
+          </TextField>
+        )}
+      </Stack>
       <Typography variant="caption" sx={{ opacity: 0.6 }}>
-        Mostrando as {users.length} contas mais recentes.
+        {list.length === users.length ? `Mostrando as ${users.length} contas mais recentes.` : `${list.length} de ${users.length} contas mais recentes.`}
       </Typography>
       {list.length === 0 && <Empty text="Nenhuma pessoa encontrada." />}
       {list.map((u) => {
@@ -341,10 +384,24 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.55 }}>
                 cadastro {timeAgo(u.createdAt)}
+                {isAdmin && ` · último acesso ${u.lastSignInAt ? timeAgo(u.lastSignInAt) : 'nunca'}`}
                 {!u.emailConfirmed && ' · e-mail ainda não confirmado'}
               </Typography>
+              {isAdmin && (
+                <Stack direction="row" spacing={0.5} sx={{ mt: 0.5, flexWrap: 'wrap', rowGap: 0.5 }}>
+                  {u.source && <Chip size="small" variant="outlined" label={`origem: ${u.source}`} />}
+                  <Chip size="small" variant="outlined" label={`${u.threads ?? 0} ${u.threads === 1 ? 'tópico' : 'tópicos'} · ${u.posts ?? 0} ${u.posts === 1 ? 'resposta' : 'respostas'}`} />
+                  <Chip size="small" variant="outlined" label={`${u.favorites ?? 0} ${u.favorites === 1 ? 'pico favorito' : 'picos favoritos'}`} />
+                  {(u.reportsAgainst ?? 0) > 0 && <Chip size="small" color="error" variant="outlined" label={`${u.reportsAgainst} ${u.reportsAgainst === 1 ? 'denúncia' : 'denúncias'}`} />}
+                </Stack>
+              )}
             </Box>
             {staff && <Chip size="small" label={u.role === 'admin' ? 'Administrador' : 'Moderador'} sx={{ bgcolor: alpha(brand.plum, 0.12), fontWeight: 700 }} />}
+            {isAdmin && (
+              <Button size="small" variant="outlined" onClick={() => setViewing(u.id)}>
+                Ver ficha
+              </Button>
+            )}
             {isAdmin && (
               <IconButton size="small" aria-label={`Editar ${u.name}`} onClick={() => setEditing(u)}>
                 <EditPencil width={18} height={18} />
@@ -387,6 +444,7 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
           </Paper>
         )
       })}
+      {viewing && <UserDetailDialog key={viewing} userId={viewing} onClose={() => setViewing(null)} />}
       {editing && (
         <EditDialog
           key={editing.id}

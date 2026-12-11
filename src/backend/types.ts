@@ -48,6 +48,52 @@ export type AdminUser = {
   emailConfirmed: boolean
   approvedAt: string | null
   role: 'user' | 'moderator' | 'admin'
+  // só para o administrador (moderadores não recebem estes campos)
+  lastSignInAt?: string | null
+  /** origem do cadastro (utm_source), quando a pessoa chegou por um link de campanha */
+  source?: string | null
+  threads?: number
+  posts?: number
+  favorites?: number
+  /** denúncias recebidas nas mensagens dela */
+  reportsAgainst?: number
+}
+/** Ficha completa de uma pessoa (só administrador). Não inclui número de WhatsApp nem dados de push. */
+export type AdminUserDetail = {
+  id: string
+  name: string
+  username: string | null
+  role: 'user' | 'moderator' | 'admin'
+  city: string | null
+  modality: string | null
+  level: string | null
+  bio: string | null
+  instagram: string | null
+  avatarUrl: string | null
+  isPhotographer: boolean
+  paymentsConnected: boolean
+  createdAt: string
+  approvedAt: string | null
+  approvedBy: string | null
+  termsAcceptedAt: string | null
+  termsVersion: string | null
+  email: string
+  emailConfirmedAt: string | null
+  lastSignInAt: string | null
+  signInMethods: string[]
+  origin: { source: string | null; medium: string | null; campaign: string | null; content: string | null; term: string | null; firstSeenAt: string | null } | null
+  forum: {
+    threads: number
+    posts: number
+    lastAt: string | null
+    reportsMade: number
+    reportsAgainst: number
+    recent: { kind: 'thread' | 'post'; id: string; threadId: string; excerpt: string; createdAt: string }[]
+  }
+  favorites: { spotId: string; notify: boolean; createdAt: string }[]
+  alerts: { notifications: number; lastNotificationAt: string | null; pushDevices: number; whatsapp: { enabled: boolean; verifiedAt: string; optedOutAt: string | null } | null }
+  photos: { sessions: number; ordersPaid: number; spentCents: number; salesPaid: number }
+  audit: { at: string; action: AdminAction; admin: string | null }[]
 }
 /** Denúncia de uma mensagem do fórum, na fila da moderação. */
 export type AdminReport = {
@@ -326,6 +372,8 @@ export interface Backend {
 
   admin: {
     overview(): Promise<AdminOverview>
+    /** Ficha completa de uma pessoa (só administrador). */
+    userDetail(userId: string): Promise<AdminUserDetail>
     setAccess(userId: string, allow: boolean): Promise<void>
     /** Apaga uma mensagem (tópico ou resposta) pela moderação. */
     deleteContent(kind: 'thread' | 'post', id: string): Promise<void>

@@ -9,7 +9,7 @@ import { normalizePrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { notifyAlertsChanged } from '../lib/alertsBus'
 import { utmMetadata } from '../lib/utm'
 import { TERMS_VERSION } from './types'
-import type { AdminOverview, AdminTraffic, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
+import type { AdminOverview, AdminTraffic, AdminUserDetail, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
 import { sendAccessLink } from './otp'
 
 type Row = Record<string, unknown>
@@ -394,6 +394,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     admin: {
       async overview() {
         return check(await sb.rpc('admin_overview')) as AdminOverview
+      },
+      async userDetail(userId) {
+        return check(await sb.rpc('admin_user_detail', { target: userId })) as AdminUserDetail
       },
       async setAccess(userId, allow) {
         const { error } = await sb.rpc('admin_set_access', { target: userId, allow })
