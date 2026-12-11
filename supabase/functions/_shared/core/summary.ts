@@ -1,13 +1,14 @@
 /**
  * Resumo diário da previsão de um pico, publicado pelo OlhaOnda no fórum do pico.
  * Mesmo cálculo da página de previsão (altura na arrebentação, vento terral/maral, maré, lua).
- * Texto factual: tamanho, vento e maré, sem juízo de valor sobre as ondas.
+ * Texto factual: tamanho, vento e maré, sem juízo de valor sobre as ondas. Abre com o dia numa frase,
+ * depois os detalhes em listas curtas (Markdown do fórum), com direções por extenso.
  */
 import { surfEstimate } from './breaking.ts'
 import { moonInfo } from './moon.ts'
 import type { Forecast, HourPoint } from './openMeteo.ts'
 import type { Spot } from './spots.ts'
-import { compass, dayLabel, dirDeg, fmtEnergy, waveEnergy, weatherLabel, WIND_LABEL, windKind, type WindKind } from './surf.ts'
+import { dayLabel, weatherLabel, WIND_LABEL, windKind, type WindKind } from './surf.ts'
 import { extremes, m1, tidePortFor } from './tidePorts.ts'
 
 const f1 = (v: number) => v.toFixed(1).replace('.', ',')
@@ -65,15 +66,6 @@ export function dailySummary(spot: Spot, forecast: Forecast, date: string): Dail
 
   // swell dominante às 9h (ou a primeira hora com luz)
   const ref = day.find((h) => hourOf(h.time) === 9) ?? day[0]
-  const energy = waveEnergy(ref)
-  const swellLine =
-    ref.swellHeight != null
-      ? `Swell: ${f1(ref.swellHeight)} m · ${Math.round(ref.swellPeakPeriod ?? ref.swellPeriod ?? 0)} s de ${dirDeg(ref.swellDirection)}` +
-        (energy != null ? ` · força ${fmtEnergy(energy)}` : '') +
-        (ref.swell2Height != null && ref.swell2Height >= 0.3
-          ? `\nSwell 2: ${f1(ref.swell2Height)} m · ${Math.round(ref.swell2Period ?? 0)} s de ${dirDeg(ref.swell2Direction)}`
-          : '')
-      : null
 
   const port = tidePortFor(spot)
   const tideHours = day.map((h) => ({ ...h, seaLevel: h.seaLevel == null ? null : h.seaLevel + port.z0 }))
@@ -81,30 +73,96 @@ export function dailySummary(spot: Spot, forecast: Forecast, date: string): Dail
   const moon = moonInfo(new Date(`${date}T12:00:00-03:00`))
   const sun = forecast.sun.find((s) => s.date === date)
 
-  const lines: string[] = []
-  lines.push(`Ondas na arrebentação (onda comum – séries):`)
-  parts.forEach((p) => lines.push(`• ${p.label}: ${f1(p.lo)}–${f1(p.hi)} m`))
-  if (swellLine) lines.push(swellLine)
-  lines.push('')
-  lines.push('Vento:')
-  parts.forEach((p) =>
-    lines.push(`• ${p.label}: ${p.wind ? WIND_LABEL[p.wind].toLowerCase() : '—'}, ${Math.round(p.windKmh)} km/h de ${dirDeg(p.windDir)}`),
-  )
-  lines.push('')
-  if (ext.length) lines.push(`Maré, ${port.name}: ${ext.map((e) => `${e.kind} ${e.time.slice(11, 16)} ${m1(e.level)}`).join(' · ')}`)
-  lines.push(`Lua ${moon.name.toLowerCase()} (${Math.round(moon.illumination * 100)}%)${moon.tideKind ? ` · maré de ${moon.tideKind}` : ''}`)
-  if (sun)
-    lines.push(
-      `Tempo: ${weatherLabel(sun.weatherCode).toLowerCase()}, ${sun.tMin == null ? '—' : Math.round(sun.tMin)}–${sun.tMax == null ? '—' : Math.round(sun.tMax)}°C, chuva ${sun.rainChance ?? 0}% · sol ${sun.sunrise.slice(11, 16)}–${sun.sunset.slice(11, 16)}`,
-    )
-  if (ref.waterTemp != null) lines.push(`Água: ${Math.round(ref.waterTemp)}°C`)
-  if (day.every((h) => h.longRange)) lines.push('\nPrevisão de longo prazo (tendência): pode mudar bastante.')
-  lines.push('\nComo está aí? Conte nas respostas como o mar realmente está: isso ajuda a calibrar a previsão.')
+  const lo = Math.min(...parts.map((p) => p.lo))
+  const hi = Math.max(...parts.map((p) => p.hi))
+  const swellFrom = ref.swellDirection != null ? dirName(ref.swellDirection) : null
+  const swellPeriod = Math.round(ref.swellPeakPeriod ?? ref.swellPeriod ?? 0)
 
-  const top = parts.reduce((a, b) => (b.hi > a.hi ? b : a))
-  const windShort = morning?.wind ? `${WIND_LABEL[morning.wind].toLowerCase()} de manhã` : ''
-  const title = `Previsão ${wd} ${dm}: ${f1(Math.min(...parts.map((p) => p.lo)))}–${f1(top.hi)} m${windShort ? `, ${windShort}` : ''}${
-    ref.swellDirection != null ? `, swell ${compass(ref.swellDirection)}` : ''
-  }`
+  // abertura: o dia numa frase (tamanho, vento por período, swell)
+  const windText = windSentence(parts)
+  let intro = `Ondas de ${range(lo, hi)}${windText ? `, com ${windText}` : ''}.`
+  if (swellFrom) intro += ` Swell de ${swellFrom}${swellPeriod ? ` com ${swellPeriod} s de período` : ''}.`
+
+  const lines: string[] = [intro, '']
+  lines.push('**Ondas na arrebentação** (da onda comum às séries)')
+  parts.forEach((p) => lines.push(`- ${p.label}: ${range(p.lo, p.hi)}`))
+
+  if (ref.swellHeight != null) {
+    lines.push('', '**Swell**')
+    lines.push(`- Principal: ${f1(ref.swellHeight)} m, ${swellPeriod} s, de ${swellFrom ?? '—'}${dirParen(ref.swellDirection)}`)
+    if (ref.swell2Height != null && ref.swell2Height >= 0.3)
+      lines.push(
+        `- Secundário: ${f1(ref.swell2Height)} m, ${Math.round(ref.swell2Period ?? 0)} s, de ${ref.swell2Direction != null ? dirName(ref.swell2Direction) : '—'}${dirParen(ref.swell2Direction)}`,
+      )
+  }
+
+  lines.push('', '**Vento**')
+  parts.forEach((p) => lines.push(`- ${p.label}: ${windLine(p)}`))
+
+  lines.push('', `**Maré**${ext.length ? `, ${port.name}` : ''}`)
+  if (ext.length) {
+    const list = ext.map((e) => `${e.kind} ${e.time.slice(11, 16)} (${m1(e.level)})`).join(', ')
+    lines.push(`- ${list.charAt(0).toUpperCase()}${list.slice(1)}`)
+  }
+  {
+    const tideNote = moon.tideKind === 'sizígia' ? ', maré de sizígia (marés maiores)' : moon.tideKind === 'quadratura' ? ', maré de quadratura (marés menores)' : ''
+    lines.push(`- Lua ${moon.name.toLowerCase()}${tideNote}`)
+  }
+
+  const weather: string[] = []
+  if (sun) {
+    const temp = sun.tMin == null || sun.tMax == null ? '' : `, ${Math.round(sun.tMin)} a ${Math.round(sun.tMax)}°C`
+    weather.push(`${weatherLabel(sun.weatherCode).toLowerCase()}${temp}, ${sun.rainChance ?? 0}% de chance de chuva.`)
+    weather.push(`Sol das ${sun.sunrise.slice(11, 16)} às ${sun.sunset.slice(11, 16)}.`)
+  }
+  if (ref.waterTemp != null) weather.push(`Água a ${Math.round(ref.waterTemp)}°C.`)
+  if (weather.length) lines.push('', `**Tempo:** ${weather.join(' ')}`)
+
+  if (day.every((h) => h.longRange)) lines.push('', '*Previsão de longo prazo: é uma tendência e pode mudar bastante.*')
+  lines.push('', 'Como está o mar aí? Conte nas respostas: isso ajuda a calibrar a previsão.')
+
+  const mWind = morning ? (morning.wind === 'calmo' || morning.wind == null ? 'pouco vento' : WIND_LABEL[morning.wind].toLowerCase()) : ''
+  const title = `Previsão ${wd} ${dm}: ${range(lo, hi)}${mWind ? `, ${mWind} de manhã` : ''}${swellFrom ? `, swell de ${swellFrom}` : ''}`
   return { date, title: title.slice(0, 140), body: lines.join('\n') }
+}
+
+/** "1,0 a 1,7 m" (ou "1,2 m" quando as duas pontas coincidem) */
+function range(lo: number, hi: number) {
+  return f1(lo) === f1(hi) ? `${f1(lo)} m` : `${f1(lo)} a ${f1(hi)} m`
+}
+
+const DIR_NAMES = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste']
+
+/** direção por extenso, em 8 pontos: "sul", "sudeste"... */
+export function dirName(deg: number) {
+  return DIR_NAMES[Math.round((((deg % 360) + 360) % 360) / 45) % 8]
+}
+
+const dirParen = (deg: number | null | undefined) => (deg == null ? '' : ` (${Math.round(((deg % 360) + 360) % 360)}°)`)
+
+/** força do vento em palavras, sem julgar as ondas */
+function strength(kmh: number) {
+  return kmh < 12 ? 'fraco' : kmh < 20 ? 'moderado' : 'forte'
+}
+
+/** "maral lateral fraco" / "pouco vento" */
+function windPhrase(p: Part) {
+  if (p.wind == null || p.wind === 'calmo') return 'pouco vento'
+  return `vento ${WIND_LABEL[p.wind].toLowerCase()} ${strength(p.windKmh)}`
+}
+
+/** linha da lista de vento: "maral lateral fraco, 9 km/h de leste" */
+function windLine(p: Part) {
+  const kmh = Math.round(p.windKmh)
+  const from = p.windDir != null ? ` de ${dirName(p.windDir)}` : ''
+  if (p.wind == null || p.wind === 'calmo') return `pouco vento, ${kmh} km/h${from}`
+  return `${WIND_LABEL[p.wind].toLowerCase()} ${strength(p.windKmh)}, ${kmh} km/h${from}`
+}
+
+/** "pouco vento de manhã e vento maral fraco à tarde" / "vento terral fraco o dia todo" */
+function windSentence(parts: Part[]) {
+  const when = (p: Part) => (p.label === 'Manhã' ? 'de manhã' : 'à tarde')
+  const phrases = parts.map(windPhrase)
+  if (parts.length === 2 && phrases[0] === phrases[1]) return `${phrases[0]} o dia todo`
+  return parts.map((p, i) => `${phrases[i]} ${when(p)}`).join(' e ')
 }
