@@ -173,8 +173,11 @@ export default function PrivacyPage() {
               <li>Não vendemos seus dados e não usamos o conteúdo da conta para anúncios.</li>
             </ul>
             <p>
-              Este serviço é destinado a maiores de 18 anos. Quem administra o site vê nome, apelido, e-mail e cidade
-              das contas, só para moderar a comunidade (apagar mensagens, suspender ou remover contas), e essas ações ficam registradas. As regras estão em /regras.
+              Este serviço é destinado a maiores de 18 anos. Quem administra o site vê os dados da conta (nome, apelido, e-mail,
+              cidade e o que você preencheu no perfil), as datas de cadastro e do último acesso, a origem do cadastro, o que você
+              escreveu no fórum, seus picos favoritos e se os avisos estão ligados (sem ver o seu número de WhatsApp). Isso é usado só
+              para moderar e cuidar da comunidade (apagar mensagens, suspender ou remover contas) e para entender como o site é usado.
+              Moderadores veem menos: não veem e-mails nem esses dados. As ações da moderação ficam registradas. As regras estão em /regras.
             </p>
           </Section>
         )}

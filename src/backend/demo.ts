@@ -8,6 +8,7 @@ import { USERNAME_RE } from './types'
 import type {
   AdminOverview,
   AdminTraffic,
+  AdminUserDetail,
   PageView,
   AdminReport,
   AppNotification,
@@ -266,6 +267,20 @@ function setMe(p: Profile | null) {
   db.me = p
   save()
   listeners.forEach((l) => l(p))
+}
+
+/** Atividade de uma conta, como o painel do administrador mostra (na demonstração, a partir do que está neste navegador). */
+function demoActivity(userId: string) {
+  const threadIds = new Set(db.threads.filter((t) => t.authorId === userId).map((t) => t.id))
+  const postIds = new Set(db.posts.filter((p) => p.authorId === userId).map((p) => p.id))
+  return {
+    lastSignInAt: db.me?.id === userId ? iso() : null,
+    source: null,
+    threads: db.threads.filter((t) => t.kind === 'user' && t.authorId === userId).length,
+    posts: postIds.size,
+    favorites: (db.favorites[userId] ?? []).length,
+    reportsAgainst: (db.reports ?? []).filter((r) => (r.kind === 'thread' ? threadIds.has(r.targetId) : postIds.has(r.targetId))).length,
+  }
 }
 
 export const demoBackend: Backend = {
@@ -554,6 +569,7 @@ export const demoBackend: Backend = {
         emailConfirmed: true,
         approvedAt: db.suspended?.[u.profile.id] ? null : iso(),
         role: 'user' as const,
+        ...demoActivity(u.profile.id),
       }))
       const counts: Record<string, number> = {}
       for (const list of Object.values(db.favorites)) for (const f of list) counts[f.spotId] = (counts[f.spotId] ?? 0) + 1
@@ -576,6 +592,46 @@ export const demoBackend: Backend = {
         openReports: reports.length,
       }
       return delay({ stats, users, nominations: db.nominations ?? [], reports, recent, topSpots, audit: db.audit ?? [] })
+    },
+    async userDetail(userId): Promise<AdminUserDetail> {
+      const u = db.users.find((x) => x.profile.id === userId)
+      if (!u) throw new Error('Conta não encontrada.')
+      const p = u.profile
+      const a = demoActivity(p.id)
+      const recent = [
+        ...db.threads.filter((t) => t.kind === 'user' && t.authorId === p.id).map((t) => ({ kind: 'thread' as const, id: t.id, threadId: t.id, excerpt: `${t.title}: ${t.body}`.slice(0, 200), createdAt: t.createdAt })),
+        ...db.posts.filter((x) => x.authorId === p.id).map((x) => ({ kind: 'post' as const, id: x.id, threadId: x.threadId, excerpt: x.body.slice(0, 200), createdAt: x.createdAt })),
+      ].sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 10)
+      const wa = db.whatsapp?.[p.id]
+      return delay({
+        id: p.id,
+        name: p.name,
+        username: p.username ?? null,
+        role: 'user' as const,
+        city: p.city ?? null,
+        modality: p.modality ?? null,
+        level: p.level ?? null,
+        bio: p.bio ?? null,
+        instagram: p.instagram ?? null,
+        avatarUrl: p.avatarUrl ?? null,
+        isPhotographer: p.isPhotographer,
+        paymentsConnected: Boolean(p.paymentsConnected),
+        createdAt: iso(),
+        approvedAt: db.suspended?.[p.id] ? null : iso(),
+        approvedBy: null,
+        termsAcceptedAt: iso(),
+        termsVersion: null,
+        email: u.email,
+        emailConfirmedAt: iso(),
+        lastSignInAt: a.lastSignInAt,
+        signInMethods: ['email'],
+        origin: null,
+        forum: { threads: a.threads, posts: a.posts, lastAt: recent[0]?.createdAt ?? null, reportsMade: 0, reportsAgainst: a.reportsAgainst, recent },
+        favorites: (db.favorites[p.id] ?? []).map((f) => ({ spotId: f.spotId, notify: f.notify, createdAt: f.createdAt })),
+        alerts: { notifications: (db.notifications[p.id] ?? []).length, lastNotificationAt: db.notifications[p.id]?.[0]?.createdAt ?? null, pushDevices: 0, whatsapp: wa ? { enabled: wa.enabled, verifiedAt: iso(), optedOutAt: null } : null },
+        photos: { sessions: 0, ordersPaid: 0, spentCents: 0, salesPaid: 0 },
+        audit: (db.audit ?? []).filter((x) => x.target === p.name).map((x) => ({ at: x.at, action: x.action, admin: x.admin })),
+      })
     },
     async deleteContent(kind, id) {
       const me = requireMe()
