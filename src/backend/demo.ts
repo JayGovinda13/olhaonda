@@ -312,6 +312,7 @@ function demoActivity(userId: string) {
   const postIds = new Set(db.posts.filter((p) => p.authorId === userId).map((p) => p.id))
   return {
     lastSignInAt: db.me?.id === userId ? iso() : null,
+    lastSeenAt: db.me?.id === userId ? iso() : null,
     source: null,
     threads: db.threads.filter((t) => t.kind === 'user' && t.authorId === userId).length,
     posts: postIds.size,
@@ -662,6 +663,7 @@ export const demoBackend: Backend = {
         email: u.email,
         emailConfirmedAt: iso(),
         lastSignInAt: a.lastSignInAt,
+        lastSeenAt: a.lastSeenAt,
         signInMethods: ['email'],
         origin: null,
         forum: { threads: a.threads, posts: a.posts, lastAt: recent[0]?.createdAt ?? null, reportsMade: 0, reportsAgainst: a.reportsAgainst, recent },

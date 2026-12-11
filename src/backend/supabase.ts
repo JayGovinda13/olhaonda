@@ -230,6 +230,10 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         if (error && /rate|seconds|too many/i.test(error.message)) throw new Error('Aguarde um minuto para pedir outro link.')
         return {} // sempre a mesma resposta: não revela se o e-mail tem conta
       },
+      async touchSeen() {
+        const { error } = await sb.rpc('touch_last_seen')
+        if (error) console.warn(error.message)
+      },
       recoveryActive() {
         try {
           return sessionStorage.getItem(RECOVERY) === '1'

@@ -13,9 +13,11 @@ import { alpha, brand } from '../theme'
 
 type TabKey = 'resumo' | 'acessos' | 'denuncias' | 'mensagens' | 'pessoas' | 'historico'
 type Filter = 'active' | 'suspended' | 'staff' | 'all' | 'unconfirmed' | 'reported' | 'quiet'
-type Sort = 'created' | 'lastSignIn' | 'activity'
+type Sort = 'created' | 'lastSeen' | 'activity'
 
 const activity = (u: AdminUser) => (u.threads ?? 0) + (u.posts ?? 0)
+/** Última vez que a conta usou o site: a última visita, ou o último login se for mais recente. */
+const lastSeen = (u: AdminUser) => [u.lastSeenAt, u.lastSignInAt].filter((x): x is string => !!x).sort().pop() ?? null
 
 const ACTION: Record<AdminAction, string> = {
   liberou: 'reativou a conta de',
@@ -188,7 +190,7 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
   const info = useMemo(() => {
     const since = (iso: string | null | undefined, days: number) => !!iso && now - new Date(iso).getTime() < days * DAY
     const users = data.users
-    const logged = users.filter((u) => u.lastSignInAt)
+    const logged = users.filter((u) => lastSeen(u))
     // mensagens do fórum nos últimos 7 dias (a lista traz as 30 últimas de cada tipo)
     const threads7 = data.recent.filter((m) => m.kind === 'thread' && since(m.createdAt, 7)).length
     const posts7 = data.recent.filter((m) => m.kind === 'post' && since(m.createdAt, 7)).length
@@ -196,10 +198,10 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
     const sources = new Map<string, number>()
     for (const u of users) if (since(u.createdAt, 30)) sources.set(u.source || 'sem campanha', (sources.get(u.source || 'sem campanha') ?? 0) + 1)
     return {
-      login1: users.filter((u) => since(u.lastSignInAt, 1)).length,
-      login7: users.filter((u) => since(u.lastSignInAt, 7)).length,
-      login30: users.filter((u) => since(u.lastSignInAt, 30)).length,
-      away30: users.filter((u) => !since(u.lastSignInAt, 30) && !since(u.createdAt, 30)).length,
+      login1: users.filter((u) => since(lastSeen(u), 1)).length,
+      login7: users.filter((u) => since(lastSeen(u), 7)).length,
+      login30: users.filter((u) => since(lastSeen(u), 30)).length,
+      away30: users.filter((u) => !since(lastSeen(u), 30) && !since(u.createdAt, 30)).length,
       unconfirmed: users.filter((u) => !u.emailConfirmed).length,
       posters: users.filter((u) => activity(u) > 0).length,
       withFavorites: users.filter((u) => (u.favorites ?? 0) > 0).length,
@@ -207,7 +209,7 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
       forum7: `${threads7 + posts7}${capped ? '+' : ''}`,
       threads7,
       posts7,
-      lastLogins: [...logged].sort((a, b) => (b.lastSignInAt ?? '').localeCompare(a.lastSignInAt ?? '')).slice(0, 8),
+      lastLogins: [...logged].sort((a, b) => (lastSeen(b) ?? '').localeCompare(lastSeen(a) ?? '')).slice(0, 8),
       newest: users.slice(0, 5),
       sources: [...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
       lastAction: data.audit[0],
@@ -237,11 +239,11 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
       </Group>
 
       {isAdmin && (
-        <Group title="Quem está voltando" subtitle={`Pelo último login de cada conta${partial ? ` (entre as ${data.users.length} mais recentes)` : ''}`}>
-          <Tile label="Entraram em 24 h" value={info.login1} />
-          <Tile label="Entraram em 7 dias" value={info.login7} hint={pct(info.login7, data.users.length) + ' das contas'} />
-          <Tile label="Entraram em 30 dias" value={info.login30} hint={pct(info.login30, data.users.length) + ' das contas'} />
-          <Tile label="Sumidas há 30+ dias" value={info.away30} hint="cadastro antigo e sem login recente" />
+        <Group title="Quem está voltando" subtitle={`Pela última visita de cada conta com a conta aberta${partial ? ` (entre as ${data.users.length} mais recentes)` : ''}`}>
+          <Tile label="Usaram em 24 h" value={info.login1} />
+          <Tile label="Usaram em 7 dias" value={info.login7} hint={pct(info.login7, data.users.length) + ' das contas'} />
+          <Tile label="Usaram em 30 dias" value={info.login30} hint={pct(info.login30, data.users.length) + ' das contas'} />
+          <Tile label="Sumidas há 30+ dias" value={info.away30} hint="cadastro antigo e sem visita recente" />
         </Group>
       )}
 
@@ -256,12 +258,12 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
       {isAdmin && (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
           <Paper sx={{ p: 2 }}>
-            <Typography sx={{ fontWeight: 800 }}>Últimos logins</Typography>
+            <Typography sx={{ fontWeight: 800 }}>Últimas visitas</Typography>
             <Typography variant="caption" sx={{ opacity: 0.6 }}>
               Data e hora de Brasília
             </Typography>
             <Stack spacing={0.75} sx={{ mt: 1 }}>
-              {info.lastLogins.length ? info.lastLogins.map((u) => <PersonLine key={u.id} u={u} at={u.lastSignInAt!} onOpen={() => setViewing(u.id)} />) : <Typography variant="body2">Ninguém entrou ainda.</Typography>}
+              {info.lastLogins.length ? info.lastLogins.map((u) => <PersonLine key={u.id} u={u} at={lastSeen(u)!} onOpen={() => setViewing(u.id)} />) : <Typography variant="body2">Ninguém visitou ainda.</Typography>}
             </Stack>
           </Paper>
           <Paper sx={{ p: 2 }}>
@@ -465,7 +467,7 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
     const filtered = users
       .filter(match)
       .filter((u) => !term || [u.name, u.username ?? '', u.email, u.city ?? '', u.source ?? ''].some((x) => x.toLowerCase().includes(term)))
-    if (sort === 'lastSignIn') return [...filtered].sort((a, b) => (b.lastSignInAt ?? '').localeCompare(a.lastSignInAt ?? ''))
+    if (sort === 'lastSeen') return [...filtered].sort((a, b) => (lastSeen(b) ?? '').localeCompare(lastSeen(a) ?? ''))
     if (sort === 'activity') return [...filtered].sort((a, b) => activity(b) - activity(a) || (b.favorites ?? 0) - (a.favorites ?? 0))
     return filtered
   }, [users, filter, q, sort])
@@ -504,7 +506,7 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
         {isAdmin && (
           <TextField select size="small" label="Ordenar" value={sort} onChange={(e) => setSort(e.target.value as Sort)} sx={{ minWidth: 230 }} slotProps={{ select: { native: true } }}>
             <option value="created">Cadastro mais recente</option>
-            <option value="lastSignIn">Último login</option>
+            <option value="lastSeen">Última visita</option>
             <option value="activity">Mais ativas no fórum</option>
           </TextField>
         )}
@@ -528,7 +530,11 @@ function People({ users, nominations, act, reload, isAdmin }: { users: AdminUser
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.55 }}>
                 cadastro {isAdmin ? dateTime(u.createdAt) : timeAgo(u.createdAt)}
-                {isAdmin && u.lastSignInAt !== undefined && ` · último login ${u.lastSignInAt ? `${dateTime(u.lastSignInAt)} (${timeAgo(u.lastSignInAt)})` : 'nunca'}`}
+                {isAdmin && u.lastSignInAt !== undefined && (() => {
+                  const seen = lastSeen(u)
+                  const login = u.lastSignInAt ? ` · último login ${dateTime(u.lastSignInAt)}` : ''
+                  return ` · última visita ${seen ? `${dateTime(seen)} (${timeAgo(seen)})` : 'nunca'}${seen !== u.lastSignInAt ? login : ''}`
+                })()}
                 {!u.emailConfirmed && ' · e-mail ainda não confirmado'}
               </Typography>
               {isAdmin && (
