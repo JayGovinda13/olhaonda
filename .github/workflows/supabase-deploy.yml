@@ -1,17 +1,16 @@
-# Publica banco (migrações) e Edge Functions no projeto Supabase do ambiente:
-#   push em `staging` -> projeto de STAGING
-#   push em `main`    -> projeto de PRODUÇÃO (exige aprovação no environment "production")
+# Publica banco (migrações) e Edge Functions no projeto Supabase de PRODUÇÃO a cada push na `main`
+# que mexe em supabase/** (exige aprovação no environment "production"). O staging saiu do ar.
 #
-# Segredos por environment no GitHub (Settings > Environments > staging / production):
+# Segredos do environment no GitHub (Settings > Environments > production):
 #   SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD
 #   CRON_SECRET (senha da rodada diária) e, opcionais, OPEN_METEO_API_KEY e MP_* (fotos)
-# Variáveis (Settings > Environments > Variables): SITE_URL, SPOT_SCOPE (all no staging, baixada na produção)
-# Variável do repositório: PRODUCTION_SUPABASE_REF (trava que impede o staging de mexer no banco real)
+# Variáveis (Settings > Environments > Variables): SITE_URL, SPOT_SCOPE
+# Variável do repositório: PRODUCTION_SUPABASE_REF (trava que confere se o projeto é o real)
 name: Supabase deploy
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
     paths: ['supabase/**']
   workflow_dispatch:
 
@@ -22,7 +21,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    environment: production
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -38,16 +37,10 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # trava: o staging nunca aplica migrações no banco real, e a main nunca num banco que não é o real
-          if [ -n "$PROD_REF" ]; then
-            if [ "$GITHUB_REF_NAME" != "main" ] && [ "$PROJECT_REF" = "$PROD_REF" ]; then
-              echo "::error::O environment staging aponta para o projeto Supabase de PRODUÇÃO. Deploy cancelado."
-              exit 1
-            fi
-            if [ "$GITHUB_REF_NAME" = "main" ] && [ "$PROJECT_REF" != "$PROD_REF" ]; then
-              echo "::error::O environment production não aponta para PRODUCTION_SUPABASE_REF. Deploy cancelado."
-              exit 1
-            fi
+          # trava: a main só aplica migrações no banco real
+          if [ -n "$PROD_REF" ] && [ "$PROJECT_REF" != "$PROD_REF" ]; then
+            echo "::error::O environment production não aponta para PRODUCTION_SUPABASE_REF. Deploy cancelado."
+            exit 1
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4

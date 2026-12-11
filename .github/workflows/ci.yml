@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -19,7 +19,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - name: Build staging
-        run: npm run build:staging
       - name: Build produção
         run: npm run build:production
