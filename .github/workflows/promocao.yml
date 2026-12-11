@@ -8,6 +8,9 @@ on:
     branches: [main]
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
 
+permissions:
+  contents: read
+
 jobs:
   origem:
     name: Promoção vem do staging
@@ -19,7 +22,13 @@ jobs:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
           HOTFIX: ${{ contains(github.event.pull_request.labels.*.name, 'hotfix') }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # enquanto este protocolo não estiver na main (o PR que o cria), a trava ainda não vale
+          if ! gh api "repos/$BASE_REPO/contents/.github/workflows/promocao.yml?ref=main" --silent 2>/dev/null; then
+            echo "Protocolo ainda não está na main: check liberado."
+            exit 0
+          fi
           if [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$HEAD_REF" = "staging" ]; then
             echo "Promoção da staging: ok."
           elif [ "$HOTFIX" = "true" ]; then
