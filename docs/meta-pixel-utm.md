@@ -47,7 +47,9 @@ group by 1, 2, 3, 4 order by cadastros desc;
 - Quem recusa os cookies (ou usa bloqueador) não aparece no Pixel; as UTMs continuam sendo gravadas.
 - `CompleteRegistration` conta o cadastro enviado, **antes** da confirmação do e-mail. Quem não confirma
   também conta no Pixel (aceito pelo CTO); a consulta acima separa os `confirmados`.
-- Contas criadas pelo Google (ou por "Entrar sem senha", até a correção `fix/otp-sem-criar-conta` entrar)
-  não passam pelo formulário: sem evento e sem UTM.
+- Contas criadas pelo Google não passam pelo formulário: na volta do Google, já logado, o site conta o
+  `CompleteRegistration` e grava as UTMs pela função `record_my_signup_attribution` (só a própria conta,
+  só na primeira hora, uma vez). Vale para quem volta no mesmo navegador em até 10 minutos.
+  "Entrar sem senha" não cria conta (`shouldCreateUser: false`).
 - Quem tenta se cadastrar com um e-mail já usado vê a mesma tela de confirmação e conta no Pixel (não no banco).
 - A origem é por navegador: ver o anúncio no app do Instagram e se cadastrar depois em outro navegador perde a UTM.

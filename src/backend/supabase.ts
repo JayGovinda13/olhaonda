@@ -7,7 +7,9 @@ import { EMPTY_ALERT, type AlertState } from '../../supabase/functions/_shared/c
 import type { SpotPrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { normalizePrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import { notifyAlertsChanged } from '../lib/alertsBus'
-import { utmMetadata } from '../lib/utm'
+import { claimFreshOAuthSignup } from '../lib/oauthSignup'
+import { pixel } from '../lib/pixel'
+import { firstTouch, utmMetadata } from '../lib/utm'
 import { TERMS_VERSION } from './types'
 import type { AdminOverview, AdminTraffic, AdminUserDetail, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
 import { sendAccessLink } from './otp'
@@ -87,7 +89,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     }
   }
   if (typeof location !== 'undefined' && /type=recovery/.test(location.hash)) setRecovery(true)
-  sb.auth.onAuthStateChange((event) => {
+  sb.auth.onAuthStateChange((event, session) => {
+    // Cadastro pelo Google: não passa pelo formulário. Grava a origem (UTMs) e conta o cadastro no Pixel uma vez.
+    if (event === 'SIGNED_IN' && typeof localStorage !== 'undefined' && claimFreshOAuthSignup(session?.user, localStorage)) {
+      const utm = utmMetadata(firstTouch())
+      setTimeout(() => {
+        pixel?.completeRegistration()
+        if (Object.keys(utm).length) void sb.rpc('record_my_signup_attribution', { meta: utm }).then(({ error }) => error && console.warn(error.message))
+      }, 0)
+    }
     if (event === 'PASSWORD_RECOVERY') {
       setRecovery(true)
       recoveryListeners.forEach((l) => l())
