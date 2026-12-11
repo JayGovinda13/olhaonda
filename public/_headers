@@ -7,3 +7,18 @@
 # Os arquivos em /assets têm o conteúdo no nome (hash): podem ficar guardados para sempre.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Proteções básicas em todas as páginas (Cloudflare Pages lê este arquivo).
+# - nosniff: o navegador não "adivinha" tipo de arquivo.
+# - frame-ancestors 'none' / X-Frame-Options: ninguém coloca o site dentro de um iframe (golpe de clique).
+# - Referrer-Policy: outros sites veem só o domínio de origem, nunca o endereço completo (que pode ter token).
+# - Permissions-Policy: câmera e microfone desligados; localização só no próprio site ("perto de mim").
+# - HSTS: depois da primeira visita, o navegador só usa https.
+# O CSP aqui não restringe scripts (Pixel, AdSense, mapas): só bloqueia iframe, <base> e plugins.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'

@@ -10,15 +10,23 @@ async function hmacHex(key: string, msg: string) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** compara sem vazar pelo tempo onde a primeira diferença aparece */
+function timingSafeEqual(a: string, b: string) {
+  let d = 0
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return d === 0
+}
+
 /** Valida o cabeçalho x-signature (ts=…,v1=…) conforme a documentação do Mercado Pago. */
 async function validSignature(req: Request, dataId: string) {
-  if (!SECRET) return true // sem segredo configurado (apenas em testes)
+  if (!SECRET) return false // sem segredo configurado não aceitamos nada (configure MP_WEBHOOK_SECRET)
   const header = req.headers.get('x-signature') ?? ''
   const requestId = req.headers.get('x-request-id') ?? ''
   const parts = Object.fromEntries(header.split(',').map((p) => p.trim().split('=') as [string, string]))
   if (!parts.ts || !parts.v1) return false
   const manifest = `id:${dataId.toLowerCase()};request-id:${requestId};ts:${parts.ts};`
-  return (await hmacHex(SECRET, manifest)) === parts.v1
+  const expected = await hmacHex(SECRET, manifest)
+  return expected.length === parts.v1.length && timingSafeEqual(expected, parts.v1)
 }
 
 type Payment = { id: number; status: string; external_reference: string | null; transaction_amount: number }
