@@ -8,7 +8,7 @@ import { consentStore, useConsent } from '../lib/consent'
 import { usePageMeta } from '../lib/meta'
 
 const CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) ?? 'privacidade@olhaonda.com'
-const UPDATED = '10 de dezembro de 2026'
+const UPDATED = '11 de dezembro de 2026'
 // Quem responde pelos dados (controlador). Preencha com o nome e o CNPJ/CPF reais antes de publicar.
 const CONTROLLER = (import.meta.env.VITE_PRIVACY_CONTROLLER as string | undefined) ?? 'OlhaOnda'
 
@@ -74,10 +74,11 @@ export default function PrivacyPage() {
             </li>
             <li>
               <b>Estatísticas de visitas</b> (medidor próprio, sem cookies): a cada página aberta registramos o endereço da página, o site de
-              onde você veio (só o domínio, como google.com), o tipo de aparelho, o navegador e o sistema. Para contar visitantes sem
+              onde você veio (só o domínio, como google.com), os parâmetros de campanha do link de chegada (utm_source, utm_medium e
+              utm_campaign, se houver), o tipo de aparelho, o navegador, o sistema{HAS_COMMUNITY ? ' e se você estava com a conta aberta (só sim ou não, sem dizer qual conta)' : ''}. Para contar visitantes sem
               cookies, o servidor gera um código a partir do IP e do navegador com uma chave que muda todo dia e é apagada no dia seguinte;
               o IP não é guardado e o código não permite reconhecer você em outro dia. Os números são vistos só por quem administra o
-              site, em conjunto, para saber quais páginas e picos são mais usados. Base legal: legítimo interesse. Ficam no Supabase (nosso
+              site, em conjunto (totais, médias e rankings, como tempo médio por visita e páginas de entrada), para saber quais páginas e picos são mais usados. Base legal: legítimo interesse. Ficam no Supabase (nosso
               banco de dados) por até 13 meses.
             </li>
             <li>
