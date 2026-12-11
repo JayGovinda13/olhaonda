@@ -100,13 +100,13 @@ function merge(rows: TrafficRow[], label: (k: string) => string) {
   return [...m].map(([key, views]) => ({ key, views })).sort((a, b) => b.views - a.views)
 }
 
-function Delta({ now, before }: { now: number; before: number }) {
+function Delta({ now, before, vs }: { now: number; before: number; vs: string }) {
   if (!before) return null
   const pct = Math.round(((now - before) / before) * 100)
   const up = pct >= 0
   return (
     <Typography variant="caption" sx={{ fontWeight: 800, color: up ? 'success.main' : 'error.main' }}>
-      {up ? '▲' : '▼'} {Math.abs(pct)}% <Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>vs. período anterior</Box>
+      {up ? '▲' : '▼'} {Math.abs(pct)}% <Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>vs. {vs}</Box>
     </Typography>
   )
 }
@@ -326,6 +326,9 @@ export function TrafficPanel() {
   const chip = (on: boolean) => (on ? { bgcolor: brand.plum, color: brand.sand, fontWeight: 800, '&:hover': { bgcolor: brand.plum } } : { fontWeight: 700 })
   const t = data?.totals
   const p = data?.previous
+  // até que hora vai a comparação: "ontem até 16:50" ou "7 dias anteriores até 16:50"
+  const until = data?.previousUntil ? new Date(data.previousUntil).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : null
+  const vs = until ? (days === 1 ? `ontem até ${until}` : `${days} dias anteriores até ${until}`) : 'período anterior'
   // cadastros vêm do banco do site: só aparecem com o Supabase ligado
   const showSignups = backend.mode === 'supabase'
 
@@ -345,13 +348,13 @@ export function TrafficPanel() {
         <>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
             <Stat label="Visitantes" value={fmt(t!.visitors)} help="Pessoas diferentes por dia, somadas no período (sem cookies, o código de visitante muda todo dia).">
-              <Delta now={t!.visitors} before={p!.visitors} />
+              <Delta now={t!.visitors} before={p!.visitors} vs={vs} />
             </Stat>
             <Stat label="Visualizações" value={fmt(t!.views)} help="Páginas abertas, contando cada troca de tela.">
-              <Delta now={t!.views} before={p!.views} />
+              <Delta now={t!.views} before={p!.views} vs={vs} />
             </Stat>
             <Stat label="Visitas" value={fmt(t!.visits)} help="Vezes que alguém chegou ao site (abriu de um link, buscador ou digitando o endereço).">
-              <Delta now={t!.visits} before={p!.visits} />
+              <Delta now={t!.visits} before={p!.visits} vs={vs} />
             </Stat>
             <Stat label="Páginas por visita" value={t!.visits ? (t!.views / t!.visits).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '–'} help="Média de páginas vistas em cada visita." />
             <Stat
@@ -370,7 +373,7 @@ export function TrafficPanel() {
                 value={fmt(t!.signups)}
                 help={`Contas criadas no período. Taxa de conversão: ${t!.visitors ? (t!.signups / t!.visitors * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '% dos visitantes' : '–'}.`}
               >
-                <Delta now={t!.signups} before={p!.signups} />
+                <Delta now={t!.signups} before={p!.signups} vs={vs} />
               </Stat>
             )}
             <Stat label="Agora (30 min)" value={fmt(t!.now)} help="Visitantes nos últimos 30 minutos." />
