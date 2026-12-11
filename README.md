@@ -120,6 +120,7 @@ Para ligar fórum ou fotos em produção, defina `VITE_FEATURE_FORUM=true` e/ou 
 de produção e publique de novo. Desligados, os endereços `/forum` e `/fotos` voltam para a previsão e o login some.
 
 Fluxo: trabalho novo vai para `staging`, é testado no endereço de staging e, aprovado, é mesclado em `main`.
+O passo a passo, a lista de teste e a configuração dos painéis estão em [docs/fluxo-staging-producao.md](docs/fluxo-staging-producao.md).
 
 ```bash
 npm run dev:staging        # roda local usando .env.staging
