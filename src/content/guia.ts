@@ -2,9 +2,13 @@
  * Guia do OlhaOnda: artigos de conteúdo próprio sobre como ler a previsão de ondas.
  * Texto original, sem dependência de dados ao vivo (por isso pode ser indexado e lido por buscadores e pelo AdSense).
  */
+import { GUIA_BODYBOARD } from './guiaBodyboard'
+
 export type GuiaSection = { h: string; p?: string[]; list?: string[] }
 export type GuiaArticle = {
   slug: string
+  /** assunto do artigo; sem valor é previsão e surf. Os de bodyboard aparecem num grupo próprio na página do guia. */
+  topic?: 'bodyboard'
   title: string
   /** frase curta para a lista do guia e para a meta description */
   description: string
@@ -804,7 +808,7 @@ export const GUIA: GuiaArticle[] = [
   {
     slug: 'glossario',
     title: 'Glossário de previsão de ondas e surf',
-    description: 'Os termos mais usados em previsões de ondas e no surf, explicados de forma simples.',
+    description: 'Os termos mais usados em previsões de ondas, no surf e no bodyboard, explicados de forma simples.',
     intro: 'Termos que aparecem nas previsões e nas conversas no pico, em ordem alfabética.',
     sections: [
       {
@@ -857,9 +861,28 @@ export const GUIA: GuiaArticle[] = [
           'Trem de ondas: conjunto de ondas de mesma origem, com altura, período e direção parecidos.',
         ],
       },
+      {
+        h: 'Termos do bodyboard',
+        list: [
+          '360: giro completo da prancha sobre a parede da onda.',
+          'ARS (air roll spin): manobra aérea que junta o el rollo com um giro de 360 no ar.',
+          'Bat tail: rabeta com recorte em forma de asa de morcego, pensada para quem pega deitado.',
+          'Crescent: rabeta em forma de meia-lua, a mais comum e versátil.',
+          'Deck: a parte de cima da prancha de bodyboard, onde o corpo se apoia.',
+          'Drop knee: estilo em que o pé da frente fica perto do bico e o joelho de trás na rabeta.',
+          'El rollo: volta completa no ar usando o lábio da onda, de barriga para cima e de volta.',
+          'Núcleo: a espuma de dentro do bodyboard (PE, PP ou NRG), que define peso e flexibilidade.',
+          'Pé de pato: nadadeira curta de borracha usada no bodyboard.',
+          'Rail: a borda da prancha.',
+          'Shorebreak: onda que quebra direto na areia, em água rasa.',
+          'Slick: o fundo do bodyboard, em contato com a água.',
+          'Stringer: haste de carbono ou fibra dentro do núcleo que deixa a prancha mais firme.',
+        ],
+      },
     ],
     related: ['como-ler-a-previsao', 'swell-periodo-direcao', 'etiqueta-no-pico'],
   },
+  ...GUIA_BODYBOARD,
 ]
 
 export const GUIA_SLUGS = GUIA.map((a) => a.slug)
