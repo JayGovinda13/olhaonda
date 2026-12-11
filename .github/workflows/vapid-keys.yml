@@ -9,8 +9,8 @@ on:
       ambiente:
         description: Ambiente
         type: choice
-        options: [staging, production]
-        default: staging
+        options: [production]
+        default: production
 
 jobs:
   vapid:
@@ -36,7 +36,7 @@ jobs:
           {
             echo "### Chave pública de push (${{ inputs.ambiente }})"
             echo ""
-            echo "Cole na Cloudflare em VITE_VAPID_PUBLIC_KEY (${{ inputs.ambiente == 'staging' && 'Preview' || 'Production' }}) e refaça o deploy:"
+            echo "Cole na Cloudflare em VITE_VAPID_PUBLIC_KEY (Production) e refaça o deploy:"
             echo ""
             echo '```'
             echo "$pub"
