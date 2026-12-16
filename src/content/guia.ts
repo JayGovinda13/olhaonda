@@ -64,7 +64,7 @@ export const GUIA: GuiaArticle[] = [
         ],
       },
     ],
-    related: ['swell-periodo-direcao', 'altura-na-arrebentacao', 'vento-terral-e-maral'],
+    related: ['swell-periodo-direcao', 'altura-na-arrebentacao', 'vento-terral-e-maral', 'vento-no-verao'],
   },
   {
     slug: 'swell-periodo-direcao',
@@ -204,7 +204,65 @@ export const GUIA: GuiaArticle[] = [
         ],
       },
     ],
-    related: ['como-ler-a-previsao', 'mare-e-surf', 'glossario'],
+    related: ['como-ler-a-previsao', 'mare-e-surf', 'vento-no-verao', 'glossario'],
+  },
+  {
+    slug: 'vento-no-verao',
+    title: 'Vento no verão: a melhor hora para surfar no Sul, no Sudeste e no Nordeste',
+    description: 'Por que o mar fica mexido à tarde no verão, como o vento nordeste e o alísio mudam o dia em cada região e como achar a janela boa na previsão hora a hora.',
+    intro:
+      'No verão, quem chega na hora errada pega o mar mexido. O swell pode até ser o mesmo da manhã, mas a superfície que estava lisa às 7h vira uma mexida só no meio da tarde. Isso não é azar: é o vento, que no verão segue um ritmo bem marcado em boa parte da costa brasileira. Este guia mostra como esse ritmo costuma funcionar no Sul, no Sudeste e no Nordeste e como usar a previsão para escolher a melhor hora de entrar.',
+    sections: [
+      {
+        h: 'Por que o vento piora à tarde no verão',
+        p: [
+          'Com sol forte, a areia e a terra esquentam muito mais rápido que o mar. O ar quente sobre a terra sobe, e o ar mais frio do mar entra para ocupar o lugar: é a brisa marítima, que sopra do mar para a praia e, na maioria dos picos, é maral. Ela começa fraca no fim da manhã, ganha força depois do almoço e costuma ficar mais forte no meio da tarde. À noite e de madrugada, a terra esfria mais que a água e o processo pode se inverter, com a brisa terrestre, um terral leve que alisa o mar até o começo da manhã.',
+          'No verão esse ciclo é mais forte porque a diferença de temperatura entre a terra e o mar é maior. Some isso ao vento de fundo de cada região e o resultado é um padrão que se repete em muitos dias da temporada: manhã boa, tarde mexida.',
+        ],
+      },
+      {
+        h: 'Sul e Sudeste: o nordeste que entra à tarde',
+        p: [
+          'No verão, as frentes frias ficam mais fracas e espaçadas, e no litoral do Sul e do Sudeste o vento de nordeste e leste domina boa parte dos dias. Ele soma com a brisa marítima e por isso costuma ganhar força ao longo do dia. Na maioria das praias de mar aberto dessa faixa, que olham para o sul, o sudeste ou o leste, esse vento chega de lado ou de frente e deixa o mar mexido à tarde.',
+          'Os picos do OlhaOnda mostram bem isso. Em Maresias, em São Sebastião, o terral é o vento de norte, e o nordeste das tardes de verão bagunça o mar. Na Joaquina, em Florianópolis, o terral é o noroeste, e o nordeste frequente no verão também piora a onda. Em Itamambuca, em Ubatuba, o terral vem de norte e noroeste. Em todos esses casos, a janela mais provável é a manhã cedo, antes de a brisa firmar.',
+          'Duas exceções ajudam. Quando uma frente fria se aproxima, o vento costuma rondar para noroeste e oeste por algumas horas antes de virar para sul: em muitas praias do Sul e do Sudeste isso é terral, e pode render uma tarde lisa fora do padrão. E praias protegidas por costões ou viradas para outro lado podem aguentar o nordeste melhor que as vizinhas. Por isso vale olhar a classificação do vento pico a pico, e não só a direção.',
+        ],
+      },
+      {
+        h: 'Região dos Lagos: vento nordeste e água fria',
+        p: [
+          'Em Cabo Frio, Arraial do Cabo e Búzios, o nordeste do verão tem um efeito a mais: ele afasta a água da superfície da costa e puxa para cima a água do fundo, fria. É a ressurgência, que pode derrubar a temperatura do mar em poucas horas mesmo em dezembro e janeiro. Se a previsão mostra vários dias de nordeste firme, leve uma roupa de borracha mais grossa do que você usaria no resto do Sudeste. O artigo sobre roupa de borracha detalha cada faixa de temperatura.',
+        ],
+      },
+      {
+        h: 'Nordeste: o alísio que sopra quase o dia todo',
+        p: [
+          'Da Bahia ao Rio Grande do Norte, o vento que manda é o alísio, de leste e sudeste, que sopra do mar para a terra na maior parte da costa. Ele é mais constante que o nordeste do Sul e do Sudeste e pode durar o dia inteiro, com a brisa marítima reforçando à tarde. Na Tiririca, em Itacaré, e em Maracaípe, em Ipojuca, o terral é o vento de oeste a noroeste, que é justamente o contrário do alísio. Quando ele aparece, costuma ser de madrugada e nas primeiras horas da manhã, quando a terra está mais fria.',
+          'No litoral norte, do Rio Grande do Norte ao Ceará, a praia olha para o norte e o nordeste, e o vento de leste costuma chegar mais de lado. O segundo semestre é a época de vento mais forte por lá, a do kitesurf. No verão o vento costuma estar mais fraco que no segundo semestre, e é também a época dos swells de norte. Mesmo assim, o começo da manhã tende a ser o horário mais limpo.',
+        ],
+      },
+      {
+        h: 'Como achar a janela boa no OlhaOnda',
+        p: [
+          'A página de cada pico tem a previsão hora a hora. Na linha do vento, as horas em verde são de terral ou de vento fraco, e as em vinho são de maral ou lateral. No verão, o desenho mais comum é um bloco verde de madrugada e de manhã cedo, que vai ficando vinho a partir do fim da manhã. A hora em que a cor muda é o seu limite: tente estar na água antes dela.',
+        ],
+        list: [
+          'Abra o pico e olhe o dia todo, não só o número grande. A altura pode ser a mesma de manhã e à tarde, e o vento decide qual das duas vale.',
+          'Confira a velocidade, além da cor. Maral de 8 km/h ainda deixa uma onda surfável; acima de 20 km/h o vento conta como forte e a superfície costuma ficar bem mexida.',
+          'Veja se tem frente fria chegando. No Sul e no Sudeste, um dia com vento de noroeste ou oeste à tarde é uma chance rara de surfar liso depois do almoço.',
+          'Compare picos vizinhos. Uma praia virada para outro lado pode estar com terral enquanto a sua está com maral.',
+          'Salve os seus picos nos favoritos para abrir a previsão deles mais rápido toda manhã.',
+        ],
+      },
+      {
+        h: 'Cuidados no verão',
+        p: [
+          'O horário bom para o surf coincide com a manhã cedo, que também é o horário de sol mais fraco. Depois das 10h o índice UV no verão costuma estar muito alto em todo o país, e o painel de tempo de cada pico mostra esse valor. Use protetor resistente à água, lycra e chapéu na areia.',
+          'Com mar cheio de banhistas, respeite as áreas de banho e as bandeiras dos guarda-vidas, e lembre que vento forte do mar junto com ondulação também aumenta as correntes de retorno. Esses padrões de vento são tendências, não regra: em qualquer dia, a previsão hora a hora e uma olhada no mar antes de entrar valem mais que o costume.',
+        ],
+      },
+    ],
+    related: ['vento-terral-e-maral', 'como-ler-a-previsao', 'temporadas-do-surf-no-brasil', 'roupa-de-borracha-e-temperatura-da-agua'],
   },
   {
     slug: 'mare-e-surf',
@@ -397,7 +455,7 @@ export const GUIA: GuiaArticle[] = [
         ],
       },
     ],
-    related: ['frente-fria-e-ciclone', 'roupa-de-borracha-e-temperatura-da-agua', 'vento-terral-e-maral'],
+    related: ['frente-fria-e-ciclone', 'roupa-de-borracha-e-temperatura-da-agua', 'vento-terral-e-maral', 'vento-no-verao'],
   },
   {
     slug: 'tipos-de-fundo',
