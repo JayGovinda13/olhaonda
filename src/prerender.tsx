@@ -15,6 +15,7 @@ import { HomeAbout } from './components/home/HomeAbout'
 import { HOME_META } from './content/home'
 import { SpotAbout } from './components/SpotAbout'
 import { GUIA } from './content/guia'
+import { GUIA_CATEGORIAS } from './content/guiaCategorias'
 import { STATE_NAMES, states } from './data/hierarchy'
 import { SPOTS } from './data/spots'
 import { recordSsrMeta, ssrMeta, type PageMeta } from './lib/meta'
@@ -49,16 +50,30 @@ function HomeStatic() {
         <Typography variant="h5" component="h2" sx={{ fontWeight: 800, mb: 1 }}>
           Guia da previsão de ondas
         </Typography>
-        <Box component="ul" sx={{ pl: 3, m: 0 }}>
-          {GUIA.map((a) => (
-            <li key={a.slug}>
-              <Link component={RouterLink} to={`/guia/${a.slug}`} sx={{ fontWeight: 700 }}>
-                {a.title}
+        {GUIA_CATEGORIAS.map((c) => (
+          <Box key={c.key} sx={{ mb: 1.5 }}>
+            <Typography variant="h6" component="h3" sx={{ fontWeight: 800 }}>
+              <Link component={RouterLink} to={`/guia#${c.key}`} color="inherit">
+                {c.title}
               </Link>
-              : {a.description}
-            </li>
-          ))}
-        </Box>
+            </Typography>
+            <Box component="ul" sx={{ pl: 3, m: 0 }}>
+              {c.slugs.map((slug) => {
+                const a = GUIA.find((x) => x.slug === slug)
+                return (
+                  a && (
+                    <li key={a.slug}>
+                      <Link component={RouterLink} to={`/guia/${a.slug}`} sx={{ fontWeight: 700 }}>
+                        {a.title}
+                      </Link>
+                      : {a.description}
+                    </li>
+                  )
+                )
+              })}
+            </Box>
+          </Box>
+        ))}
       </Box>
     </Stack>
   )

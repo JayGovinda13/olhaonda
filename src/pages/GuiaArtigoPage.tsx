@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 import { Link as RouterLink, useParams } from 'react-router'
 import { AdSlot } from '../components/AdSlot'
 import { GUIA } from '../content/guia'
+import { categoriaDoArtigo } from '../content/guiaCategorias'
 import { useAdsenseWhenReady } from '../lib/adsense'
 import { usePageMeta } from '../lib/meta'
 import NotFoundPage from './NotFoundPage'
@@ -18,6 +19,7 @@ export default function GuiaArtigoPage() {
   })
   useAdsenseWhenReady(Boolean(article))
   if (!article) return <NotFoundPage />
+  const tema = categoriaDoArtigo(article.slug)
 
   return (
     <Stack spacing={2} sx={{ maxWidth: 820, mx: 'auto' }}>
@@ -25,6 +27,14 @@ export default function GuiaArtigoPage() {
         <Link component={RouterLink} to="/guia" variant="body2" sx={{ fontWeight: 700 }}>
           ← Guia da previsão de ondas
         </Link>
+        {tema && (
+          <>
+            {' · '}
+            <Link component={RouterLink} to={`/guia#${tema.key}`} variant="body2" sx={{ fontWeight: 700 }}>
+              {tema.title}
+            </Link>
+          </>
+        )}
       </Box>
       <Paper component="article" sx={{ p: { xs: 2.5, sm: 4 } }}>
         <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 28, md: 36 }, mb: 2, overflowWrap: 'anywhere' }}>
