@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Position } from 'iconoir-react'
 import { useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { HomeAbout } from '../components/home/HomeAbout'
+import { HomeGuia } from '../components/home/HomeGuia'
 import { HOME_META } from '../content/home'
 import { HomeMap, type MapItem } from '../components/home/HomeMap'
 import { Wordmark } from '../components/Logo'
@@ -365,6 +366,8 @@ export default function HomePage() {
           </Stack>
         </Paper>
       </Box>
+
+      <HomeGuia />
 
       <HomeAbout />
     </Stack>

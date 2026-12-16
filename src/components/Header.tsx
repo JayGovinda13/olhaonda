@@ -1,5 +1,5 @@
 import { Avatar, Box, Button, Container, Divider, IconButton, ListItemIcon, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
-import { Camera, ChatLines, Instagram, LogIn, Lock, LogOut, SeaWaves, ShoppingBag, Star, Upload, User } from 'iconoir-react'
+import { Camera, ChatLines, Instagram, LogIn, Lock, LogOut, OpenBook, SeaWaves, ShoppingBag, Star, Upload, User } from 'iconoir-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { backend } from '../backend'
@@ -13,6 +13,7 @@ import { ColorModeToggle } from './ColorModeToggle'
 /** `login`: só aparece para quem está logado com conta ativa */
 const NAV: { to: string; label: string; icon: ReactNode; end?: boolean; on: boolean; login?: boolean }[] = [
   { to: '/', label: 'Previsão', icon: <SeaWaves width={18} height={18} />, end: true, on: true },
+  { to: '/guia', label: 'Guia', icon: <OpenBook width={18} height={18} />, on: true },
   { to: '/forum', label: 'Fórum', icon: <ChatLines width={18} height={18} />, on: FEATURES.forum },
   { to: '/fotos', label: 'Fotos', icon: <Camera width={18} height={18} />, on: FEATURES.photos },
 ].filter((n) => n.on)
