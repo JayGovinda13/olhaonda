@@ -16,6 +16,8 @@ export type GuiaArticle = {
   sections: GuiaSection[]
   /** slugs de artigos relacionados */
   related: string[]
+  /** ids de picos citados no texto; aparecem como links no fim do artigo */
+  picos?: string[]
 }
 
 export const GUIA: GuiaArticle[] = [
@@ -664,6 +666,125 @@ export const GUIA: GuiaArticle[] = [
       },
     ],
     related: ['forca-da-onda-kj', 'como-observar-o-mar', 'escolher-prancha'],
+  },
+  {
+    slug: 'onde-aprender-surf-no-brasil',
+    title: 'Onde aprender surf no Brasil: praias para iniciantes em cada estado',
+    description: 'Praias de mar mais manso para começar a surfar em Santa Catarina, São Paulo (Guarujá e Santos), Rio, Espírito Santo, Bahia, Alagoas, Pernambuco e Ceará, e a previsão que deixa cada uma boa para a primeira aula.',
+    intro:
+      'A primeira praia em que você surfa pesa muito: um mar manso e de fundo de areia faz as primeiras ondas virem rápido, e um mar pesado pode fazer a pessoa desistir no primeiro dia. A boa notícia é que todos os estados com picos no OlhaOnda têm pelo menos uma praia em que dá para começar. Este guia aponta algumas delas, estado por estado, e diz em que previsão cada uma costuma ficar boa para quem está aprendendo. Nenhuma praia é boa para iniciante todos os dias: o que decide é o mar do dia.',
+    sections: [
+      {
+        h: 'O que faz uma praia ser boa para aprender',
+        list: [
+          'Fundo de areia, sem pedras nem recifes rasos na área em que você vai ficar.',
+          'Areia com inclinação suave, para a onda quebrar devagar e formar espuma longa.',
+          'Ondas pequenas: séries de até cerca de 0,8 m e força abaixo de 100 kJ, como explica o artigo sobre a previsão para o seu nível.',
+          'Vento fraco ou terral, que deixa a onda mais organizada e a remada mais fácil.',
+          'Guarda-vidas na praia e escolas de surf, que conhecem os canais e as correntes do lugar.',
+          'Um canto da praia longe do pico principal, onde o crowd de surfistas experientes não está.',
+        ],
+      },
+      {
+        h: 'Santa Catarina',
+        p: [
+          'Em Florianópolis, a Barra da Lagoa é um dos lugares mais procurados para a primeira aula, e várias escolas trabalham ali. A praia é mais abrigada que as vizinhas do leste da ilha e costuma ter ondas menores. O cuidado é com o canal da Barra, onde a água da lagoa entra e sai e forma correnteza: aprenda longe dele.',
+          'A Joaquina e o Santinho também servem nos dias pequenos, no meio da praia e longe dos costões. Na Joaquina, com mar grande, as correntes entre os bancos são fortes, e o dia é para quem já surfa. Mais ao sul, a Praia do Rosa, em Imbituba, tem escolas e uma enseada bonita para aprender nos dias menores, evitando as pedras dos cantos.',
+          'Em SC, a melhor época para quem está começando é o verão: a água está mais quente, o mar costuma estar menor e o nordeste da tarde pede aula de manhã cedo.',
+        ],
+      },
+      {
+        h: 'São Paulo: onde aprender surf no Guarujá e em Santos',
+        p: [
+          'No Guarujá, a Enseada é uma das praias mais indicadas para começar: é longa, de fundo de areia e inclinação suave, e as ondas costumam ser cheias e previsíveis. Pitangueiras, no centro, também serve nos dias pequenos: a praia tem vários picos e o pico da Ilha organiza bem a ondulação. Como fica junto ao centro, o crowd é grande, então prefira os dias de semana e o horário cedo.',
+          'Em Santos, a orla inteira costuma ter ondas pequenas e de fundo de areia, um bom cenário para aprender. A prefeitura mantém a Escola Radical, escola pública e gratuita de surfe criada no começo dos anos 1990 e apontada como a primeira desse tipo no país. Em Santos e em São Vicente, confira antes a balneabilidade no boletim da CETESB, principalmente depois de chuva forte.',
+          'No litoral norte, Maresias e Itamambuca são picos fortes nos dias bons, mas o meio dessas praias serve para aprender quando o mar está pequeno. Em Itamambuca, fique longe da boca do rio, que puxa para fora com a maré vazando.',
+        ],
+      },
+      {
+        h: 'Rio de Janeiro',
+        p: [
+          'Na cidade do Rio, a Macumba, entre o Recreio e a Prainha, concentra muitas escolas e é um dos endereços clássicos para a primeira aula, com fundo de areia e ondas menores que as das praias vizinhas na maior parte dos dias. O Arpoador também tem aula, mas só nos dias pequenos e longe da pedra, por causa do crowd e da corrente junto às rochas.',
+          'Em Búzios, Geribá é a escolha mais conhecida: beach break de fundo de areia, com ondas mais tranquilas que as de outros picos da Região dos Lagos. Já Itaúna, em Saquarema, e a Prainha são picos pesados com mar grande e não são lugar para começar.',
+        ],
+      },
+      {
+        h: 'Espírito Santo',
+        p: [
+          'Em Guarapari há escolas que dão a primeira aula com prancha grande e sem precisar levar equipamento, como acontece na Praia do Ulé. Em Vila Velha e na Serra, praias como Itaparica e Jacaraípe também têm surf o ano todo, mas a recomendação é a mesma: comece em dia pequeno e com alguém que conheça a praia.',
+          'Regência, em Linhares, é uma das ondas mais valorizadas do estado, mas é rápida e pesada com mar grande, e as correntes na boca do Rio Doce são fortes: não é lugar para aprender.',
+        ],
+      },
+      {
+        h: 'Bahia',
+        p: [
+          'Itacaré é o grande destino de surf da Bahia, com água quente e escolas o ano todo. A Tiririca, a praia de surf mais famosa da vila, serve para todos os níveis nos dias menores, mas tem pedras nos cantos e muito crowd. A Engenhoca, protegida pelos costões, é outra praia usada para aulas; o acesso é por trilha, então vá com a escola ou com quem conheça o caminho.',
+        ],
+      },
+      {
+        h: 'Alagoas',
+        p: [
+          'A Praia do Francês, em Marechal Deodoro, é a praia de surf mais conhecida do estado e recebe campeonatos. Parte da praia fica protegida pelos recifes e tem água calma, boa para banho; o surf acontece no trecho de mar aberto. Por causa dos recifes rasos, a primeira aula deve ser com escola local, que sabe onde a onda quebra sobre areia e em que maré.',
+        ],
+      },
+      {
+        h: 'Pernambuco: atenção à área de tubarões',
+        p: [
+          'Antes de escolher a praia em Pernambuco, conheça a regra mais importante do estado: um decreto estadual de 1999 proíbe o surf, o bodyboard, a natação e atividades parecidas no trecho da orla que vai de Olinda ao Cabo de Santo Agostinho, onde há registros de incidentes com tubarões. Isso inclui praias como Boa Viagem, Piedade e Candeias. Não surfe nesse trecho, mesmo que o mar pareça bom.',
+          'Fora dele, o surf de Pernambuco gira em torno de Maracaípe, em Ipojuca, ao lado de Porto de Galinhas, onde funcionam escolas. A onda de Maracaípe é rápida e forte, então a primeira aula deve ser nos dias pequenos e com instrutor local.',
+        ],
+      },
+      {
+        h: 'Ceará',
+        p: [
+          'O Ceará tem uma das cenas de escolinhas mais fortes do país, muitas delas comunitárias. Em Fortaleza, o Titanzinho é conhecido por formar surfistas desde criança e tem escolas no local; a Barra do Ceará costuma ter ondas mais tranquilas. No Ceará a temporada de ondas maiores vai mais ou menos de novembro a abril, com os swells de norte, e o meio do ano costuma ter mar menor, mais adequado para começar.',
+          'Lembre que no Ceará o vento é forte em boa parte do ano, principalmente no segundo semestre, a época do kitesurf. O começo da manhã costuma ser o horário mais limpo para a aula.',
+        ],
+      },
+      {
+        h: 'E o Amapá?',
+        p: [
+          'Os picos do Amapá no OlhaOnda, a Ilha do Parazinho e o Cabo Orange, ficam em áreas remotas e de acesso difícil. São lugares para conhecer a costa do extremo norte, não para aprender a surfar.',
+        ],
+      },
+      {
+        h: 'Como usar a previsão para a primeira aula',
+        list: [
+          'Abra o pico no OlhaOnda e olhe o fim da faixa de altura: para começar, séries de até uns 0,8 m.',
+          'Confira a força da onda: abaixo de 100 kJ é fraca, o ideal para iniciante.',
+          'Prefira período curto a médio. Período longo num dia pequeno traz séries maiores e espaçadas, com mais corrente.',
+          'Escolha a hora pela linha do vento: horas em verde (terral ou vento fraco) são as melhores.',
+          'Veja a maré do dia e pergunte na escola qual fase funciona melhor naquela praia.',
+          'Na praia, observe o mar por alguns minutos, procure os canais de corrente e siga as bandeiras dos guarda-vidas.',
+        ],
+        p: [
+          'As indicações deste guia são um ponto de partida. Bancos de areia mudam, praias mudam de um ano para outro, e quem melhor conhece cada lugar são os surfistas e as escolas locais. Na dúvida, pergunte na areia antes de entrar.',
+        ],
+      },
+    ],
+    related: ['previsao-para-o-seu-nivel', 'escolher-prancha', 'correntes-de-retorno', 'etiqueta-no-pico'],
+    picos: [
+      'fln-barradalagoa',
+      'fln-joaquina',
+      'fln-santinho',
+      'imb-rosa',
+      'gua-enseada',
+      'gua-pit-ilha',
+      'san-pompeia',
+      'sse-maresias',
+      'uba-itamambuca',
+      'rio-macumba',
+      'rio-arpoador',
+      'bzs-geriba',
+      'gpr-ule',
+      'vvl-itaparica',
+      'itc-tiririca',
+      'itc-engenhoca',
+      'mdd-frances',
+      'ipj-maracaipe',
+      'for-titanzinho',
+      'for-barradoceara',
+    ],
   },
   {
     slug: 'escolher-prancha',

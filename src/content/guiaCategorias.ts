@@ -40,8 +40,8 @@ export const GUIA_CATEGORIAS: GuiaCategoria[] = [
   {
     key: 'iniciantes',
     title: 'Iniciantes e equipamento',
-    description: 'Qual mar é bom para o seu nível, como escolher a prancha e o que vestir em cada época.',
-    slugs: ['previsao-para-o-seu-nivel', 'escolher-prancha', 'roupa-de-borracha-e-temperatura-da-agua'],
+    description: 'Qual mar é bom para o seu nível, onde aprender em cada estado, como escolher a prancha e o que vestir em cada época.',
+    slugs: ['previsao-para-o-seu-nivel', 'onde-aprender-surf-no-brasil', 'escolher-prancha', 'roupa-de-borracha-e-temperatura-da-agua'],
   },
   {
     key: 'bodyboard',

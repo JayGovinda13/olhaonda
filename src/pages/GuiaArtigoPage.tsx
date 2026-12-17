@@ -4,6 +4,7 @@ import { Link as RouterLink, useParams } from 'react-router'
 import { AdSlot } from '../components/AdSlot'
 import { GUIA } from '../content/guia'
 import { categoriaDoArtigo } from '../content/guiaCategorias'
+import { SPOTS } from '../data/spots'
 import { useAdsenseWhenReady } from '../lib/adsense'
 import { usePageMeta } from '../lib/meta'
 import NotFoundPage from './NotFoundPage'
@@ -20,6 +21,7 @@ export default function GuiaArtigoPage() {
   useAdsenseWhenReady(Boolean(article))
   if (!article) return <NotFoundPage />
   const tema = categoriaDoArtigo(article.slug)
+  const picos = (article.picos ?? []).flatMap((id) => SPOTS.filter((s) => s.id === id))
 
   return (
     <Stack spacing={2} sx={{ maxWidth: 820, mx: 'auto' }}>
@@ -66,6 +68,23 @@ export default function GuiaArtigoPage() {
           ))}
         </Stack>
       </Paper>
+      {picos.length > 0 && (
+        <Paper sx={{ p: { xs: 2.5, sm: 3 } }}>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
+            Previsão dos picos citados
+          </Typography>
+          <Stack component="ul" sx={{ pl: 3, mt: 1, mb: 0 }} spacing={0.5}>
+            {picos.map((p) => (
+              <li key={p.id}>
+                <Link component={RouterLink} to={`/pico/${p.id}`} sx={{ fontWeight: 700 }}>
+                  {p.name}
+                </Link>{' '}
+                · {p.city} ({p.state})
+              </li>
+            ))}
+          </Stack>
+        </Paper>
+      )}
       <Paper sx={{ p: { xs: 2.5, sm: 3 } }}>
         <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
           Para ler em seguida
