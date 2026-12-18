@@ -47,7 +47,7 @@ jobs:
             exit 1
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.cfg.outputs.ok == 'true'
       - uses: supabase/setup-cli@v1
         if: steps.cfg.outputs.ok == 'true'
