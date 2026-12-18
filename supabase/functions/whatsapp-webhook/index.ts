@@ -2,7 +2,7 @@
 //   GET  : verificação do endereço (hub.challenge) ao cadastrar o webhook no painel da Meta
 //   POST : mensagens recebidas (PARAR / VOLTAR) e status das enviadas (entregue, lida, falha)
 // Variáveis: WHATSAPP_VERIFY_TOKEN (você inventa e repete no painel) e WHATSAPP_APP_SECRET (assinatura).
-import { admin, env } from '../_shared/util.ts'
+import { admin, env, safeEqual } from '../_shared/util.ts'
 import { phoneVariants, sendText } from '../_shared/whatsapp.ts'
 
 const STOP = ['parar', 'pare', 'sair', 'stop', 'cancelar', 'descadastrar']
@@ -17,13 +17,13 @@ async function validSignature(req: Request, raw: string) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)))
   const expected = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('')
-  return expected.length === sig.length && expected === sig
+  return safeEqual(expected, sig)
 }
 
 Deno.serve(async (req) => {
   const url = new URL(req.url)
   if (req.method === 'GET') {
-    const ok = url.searchParams.get('hub.mode') === 'subscribe' && url.searchParams.get('hub.verify_token') === env('WHATSAPP_VERIFY_TOKEN')
+    const ok = url.searchParams.get('hub.mode') === 'subscribe' && safeEqual(url.searchParams.get('hub.verify_token') ?? '', env('WHATSAPP_VERIFY_TOKEN'))
     return ok ? new Response(url.searchParams.get('hub.challenge') ?? '', { status: 200 }) : new Response('forbidden', { status: 403 })
   }
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 })

@@ -4,7 +4,7 @@
 //     por WhatsApp quando uma janela ENTRA, MUDA, SAI (com o motivo) ou VOLTA a bater com as condições preferidas.
 //     O ciclo de cada pico fica em alert_state (regras em _shared/core/alerts.ts).
 // Os cálculos são os mesmos do site (supabase/functions/_shared/core).
-import { admin, env, json } from '../_shared/util.ts'
+import { admin, env, json, safeEqual } from '../_shared/util.ts'
 import { fetchForecastRaw, type Forecast } from '../_shared/core/openMeteo.ts'
 import { EMPTY_ALERT, type AlertState } from '../_shared/core/alerts.ts'
 import { applyAlert } from '../_shared/alerts-run.ts'
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const given = req.headers.get('x-cron-secret') ?? ''
   const sb = admin()
   // aceita o segredo da função (GitHub) ou o guardado no Vault do Supabase (pg_cron)
-  let authorized = !!given && given === (Deno.env.get('CRON_SECRET') ?? '')
+  let authorized = safeEqual(given, Deno.env.get('CRON_SECRET') ?? '')
   if (!authorized && given) {
     const { data } = await sb.rpc('cron_secret_matches', { candidate: given })
     authorized = data === true

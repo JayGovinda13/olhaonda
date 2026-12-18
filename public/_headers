@@ -14,11 +14,15 @@
 # - Referrer-Policy: outros sites veem só o domínio de origem, nunca o endereço completo (que pode ter token).
 # - Permissions-Policy: câmera e microfone desligados; localização só no próprio site ("perto de mim").
 # - HSTS: depois da primeira visita, o navegador só usa https.
-# O CSP aqui não restringe scripts (Pixel, AdSense, mapas): só bloqueia iframe, <base> e plugins.
+# - COOP: outra aba aberta pelo site não consegue mexer nesta (popups do Google login continuam funcionando).
+# O CSP aqui não restringe scripts (Pixel, AdSense, mapas): só bloqueia iframe, <base>, plugins,
+# formulários enviados para outros sites e carregamento de arquivos sem https.
+# A Vercel lê os mesmos cabeçalhos do vercel.json: mude nos dois lugares.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
