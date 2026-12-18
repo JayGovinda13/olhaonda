@@ -20,6 +20,10 @@ on:
         type: choice
         options: ['', alerts]
 
+# o token automático do GitHub só lê o código (nada de escrever no repositório)
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest

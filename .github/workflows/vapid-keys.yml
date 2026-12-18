@@ -12,6 +12,10 @@ on:
         options: [production]
         default: production
 
+# o token automático do GitHub só lê o código (nada de escrever no repositório)
+permissions:
+  contents: read
+
 jobs:
   vapid:
     runs-on: ubuntu-latest
