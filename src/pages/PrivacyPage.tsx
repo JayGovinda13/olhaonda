@@ -100,6 +100,13 @@ export default function PrivacyPage() {
             )}
             {HAS_COMMUNITY && (
               <li>
+                <b>E-mails da conta</b>: se você não confirmar o e-mail, mandamos o link de confirmação de novo até duas vezes. Se ficar
+                mais de 30 dias sem abrir o site, podemos mandar um e-mail com a previsão dos seus picos (no máximo um a cada 45 dias).
+                Base legal: legítimo interesse. Todo e-mail desses tem um link para parar de receber, que vale na hora.
+              </li>
+            )}
+            {HAS_COMMUNITY && (
+              <li>
                 <b>Avisos no navegador</b>: se você ativar, guardamos o endereço técnico que o seu navegador gera para receber notificações.
               </li>
             )}
@@ -192,6 +199,9 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <b>Open-Meteo</b> (previsão): recebe só as coordenadas do pico.
+              </li>
+              <li>
+                <b>Resend</b> (envio de e-mails): recebe seu e-mail, seu nome e o texto da mensagem, só para entregar o e-mail.
               </li>
               {PIXEL_ENABLED && (
                 <li>

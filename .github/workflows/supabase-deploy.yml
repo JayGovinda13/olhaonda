@@ -62,9 +62,12 @@ jobs:
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           SITE_URL: ${{ vars.SITE_URL }}
           SPOT_SCOPE: ${{ vars.SPOT_SCOPE }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_LIFECYCLE_ENABLED: ${{ vars.EMAIL_LIFECYCLE_ENABLED }}
         run: |
           args=()
-          for k in CRON_SECRET OPEN_METEO_API_KEY SITE_URL SPOT_SCOPE; do
+          for k in CRON_SECRET OPEN_METEO_API_KEY SITE_URL SPOT_SCOPE RESEND_API_KEY EMAIL_FROM EMAIL_LIFECYCLE_ENABLED; do
             [ -n "${!k}" ] && args+=("$k=${!k}")
           done
           if [ ${#args[@]} -gt 0 ]; then supabase secrets set "${args[@]}" --yes; fi
@@ -84,3 +87,6 @@ jobs:
           supabase functions deploy alerts-now --yes
           supabase functions deploy whatsapp-link --yes
           supabase functions deploy whatsapp-webhook --no-verify-jwt --yes
+          # e-mails de lembrete e "volta pro mar": protegida pelo x-cron-secret; descadastro de um clique é público
+          supabase functions deploy email-lifecycle --no-verify-jwt --yes
+          supabase functions deploy email-unsubscribe --no-verify-jwt --yes
