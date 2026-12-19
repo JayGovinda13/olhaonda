@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { Lock, Mail, Xmark } from 'iconoir-react'
 import { useState, type FormEvent } from 'react'
-import { backend } from '../backend'
+import { backend, EmailNotConfirmedError } from '../backend'
 import { LogoMark } from '../components/Logo'
 import { FEATURES } from '../config/env'
 
@@ -37,14 +37,18 @@ export function SignInDialog({ open, reason, onClose }: { open: boolean; reason?
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [unconfirmed, setUnconfirmed] = useState(false)
+  const [resent, setResent] = useState(false)
   const demo = backend.mode === 'demo'
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
     setError(null)
+    setUnconfirmed(false)
     try {
       await fn()
     } catch (e) {
+      setUnconfirmed(e instanceof EmailNotConfirmedError)
       setError(e instanceof Error ? e.message : 'Não foi possível entrar.')
     } finally {
       setBusy(false)
@@ -88,6 +92,26 @@ export function SignInDialog({ open, reason, onClose }: { open: boolean; reason?
           </Box>
 
           {error && <Alert severity="error">{error}</Alert>}
+          {unconfirmed && (
+            <Button
+              variant="outlined"
+              disabled={busy || resent}
+              startIcon={<Mail width={18} height={18} />}
+              onClick={() =>
+                void run(async () => {
+                  await backend.auth.resendConfirmation(email.trim())
+                  setResent(true)
+                })
+              }
+            >
+              Reenviar e-mail de confirmação
+            </Button>
+          )}
+          {resent && !error && (
+            <Alert severity="success">
+              Enviamos um novo link para <b>{email}</b>. Abra o e-mail neste aparelho (veja também o spam) e depois entre com a sua senha.
+            </Alert>
+          )}
 
           {sent ? (
             <Stack spacing={1.5}>

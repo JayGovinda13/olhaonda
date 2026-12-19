@@ -375,6 +375,12 @@ export const demoBackend: Backend = {
       save()
       return { demoLink: '/redefinir-senha' }
     },
+    async resendConfirmation() {
+      await delay(undefined)
+    },
+    async emailUnsubscribe(token) {
+      return delay(token.length > 0)
+    },
     recoveryActive: () => Boolean(db.recoveryFor),
     onRecovery: () => () => {},
     async setNewPassword(next) {
@@ -751,6 +757,10 @@ export const demoBackend: Backend = {
     async traffic(days, env) {
       requireMe()
       return delay(demoTraffic(Math.max(1, Math.min(days, 400)), env))
+    },
+    async emailStats() {
+      requireMe()
+      return delay({ unconfirmed: 0, inactive30d: 0, optedOut: 0, remindersSent30d: 0, comebacksSent30d: 0 })
     },
     async setAccess(userId, allow) {
       const me = requireMe()
