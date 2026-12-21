@@ -2,7 +2,7 @@ import { Box, Button, Link, Paper, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
 import { Link as RouterLink, useParams } from 'react-router'
 import { AdSlot } from '../components/AdSlot'
-import { GUIA } from '../content/guia'
+import { dataPorExtenso, GUIA } from '../content/guia'
 import { categoriaDoArtigo } from '../content/guiaCategorias'
 import { SPOTS } from '../data/spots'
 import { useAdsenseWhenReady } from '../lib/adsense'
@@ -39,8 +39,17 @@ export default function GuiaArtigoPage() {
         )}
       </Box>
       <Paper component="article" sx={{ p: { xs: 2.5, sm: 4 } }}>
-        <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 28, md: 36 }, mb: 2, overflowWrap: 'anywhere' }}>
+        <Typography variant="h3" component="h1" sx={{ fontSize: { xs: 28, md: 36 }, mb: 1, overflowWrap: 'anywhere' }}>
           {article.title}
+        </Typography>
+        <Typography variant="body2" sx={{ opacity: 0.7, mb: 2 }}>
+          Por Equipe OlhaOnda · publicado em <time dateTime={article.published}>{dataPorExtenso(article.published)}</time>
+          {article.updated && article.updated !== article.published && (
+            <>
+              {' · atualizado em '}
+              <time dateTime={article.updated}>{dataPorExtenso(article.updated)}</time>
+            </>
+          )}
         </Typography>
         <Typography sx={{ fontSize: 18, opacity: 0.88, mb: 3 }}>{article.intro}</Typography>
         <Stack spacing={3}>

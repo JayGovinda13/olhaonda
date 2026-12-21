@@ -7,6 +7,7 @@ import type { GuiaArticle } from './guia'
 export const GUIA_BODYBOARD: GuiaArticle[] = [
   {
     slug: 'bodyboard-e-a-previsao',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'Bodyboard e a previsão: que mar é bom para pegar onda deitado',
     description: 'Por que o bodyboard aproveita ondas que não servem para o surf, quais números da previsão olhar e como swell, vento e maré mudam a sessão.',
@@ -53,6 +54,7 @@ export const GUIA_BODYBOARD: GuiaArticle[] = [
   },
   {
     slug: 'escolher-o-bodyboard',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'Como escolher o bodyboard: tamanho, núcleo, rabeta e rails',
     description: 'Como achar o tamanho da prancha pela sua altura, as diferenças entre os núcleos PE, PP e NRG, o formato da rabeta e o que mais pesa na compra.',
@@ -114,6 +116,7 @@ export const GUIA_BODYBOARD: GuiaArticle[] = [
   },
   {
     slug: 'equipamento-do-bodyboard',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'Pé de pato, leash e parafina: o equipamento do bodyboard',
     description: 'Como escolher o pé de pato e a meia, a diferença entre o leash de pulso e o de braço, onde passar parafina e como cuidar do equipamento.',
@@ -166,6 +169,7 @@ export const GUIA_BODYBOARD: GuiaArticle[] = [
   },
   {
     slug: 'bodyboard-para-iniciantes',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'Bodyboard para iniciantes: posição, remada, furar a onda e as primeiras manobras',
     description: 'Onde deitar na prancha, como bater o pé de pato, como passar a arrebentação, pegar a primeira onda na parede e a ordem das manobras para evoluir.',
@@ -220,6 +224,7 @@ export const GUIA_BODYBOARD: GuiaArticle[] = [
   },
   {
     slug: 'seguranca-no-bodyboard',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'Segurança no bodyboard: shorebreak, lajes rasas e o cuidado com a cabeça',
     description: 'Os riscos que são mais comuns no bodyboard, como cair no shorebreak sem bater a cabeça, como ler uma laje pela maré e o que levar em conta antes de entrar.',
@@ -271,6 +276,7 @@ export const GUIA_BODYBOARD: GuiaArticle[] = [
   },
   {
     slug: 'historia-do-bodyboard',
+    published: '2026-12-11',
     topic: 'bodyboard',
     title: 'A história do bodyboard e os campeões brasileiros',
     description: 'Da prancha de espuma que Tom Morey cortou no Havaí em 1971 aos títulos mundiais de Guilherme Tâmega, Neymara Carvalho, Isabela Sousa e outros brasileiros.',

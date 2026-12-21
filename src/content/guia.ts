@@ -7,6 +7,10 @@ import { GUIA_BODYBOARD } from './guiaBodyboard'
 export type GuiaSection = { h: string; p?: string[]; list?: string[] }
 export type GuiaArticle = {
   slug: string
+  /** data de publicação (AAAA-MM-DD), mostrada no artigo e usada no sitemap */
+  published: string
+  /** data da última revisão do texto (AAAA-MM-DD), quando houver */
+  updated?: string
   /** assunto do artigo; sem valor é previsão e surf. Os de bodyboard aparecem num grupo próprio na página do guia. */
   topic?: 'bodyboard'
   title: string
@@ -23,6 +27,7 @@ export type GuiaArticle = {
 export const GUIA: GuiaArticle[] = [
   {
     slug: 'como-ler-a-previsao',
+    published: '2026-12-03',
     title: 'Como ler a previsão de ondas do OlhaOnda',
     description: 'Um passeio pela página de cada pico: o número grande, o swell, o período, a força em kJ, o vento terral ou maral e a maré.',
     intro:
@@ -70,6 +75,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'swell-periodo-direcao',
+    published: '2026-12-03',
     title: 'Swell, período e direção: o que cada número quer dizer',
     description: 'Como o swell nasce em tempestades distantes, por que o período importa tanto e como a direção decide se a onda entra no seu pico.',
     intro:
@@ -118,6 +124,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'altura-na-arrebentacao',
+    published: '2026-12-03',
     title: 'Por que a altura do modelo não é a altura da onda no pico',
     description: 'Como o OlhaOnda leva cada swell do mar aberto até a arrebentação: orientação da praia, refração e o crescimento no raso, com um exemplo numérico.',
     intro:
@@ -167,6 +174,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'vento-terral-e-maral',
+    published: '2026-12-03',
     title: 'Vento terral e maral: como o vento muda a onda',
     description: 'O que são terral, maral e lateral, por que a orientação da praia decide tudo e como o vento forte e a virada da brisa afetam o surf.',
     intro:
@@ -210,6 +218,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'vento-no-verao',
+    published: '2026-12-15',
     title: 'Vento no verão: a melhor hora para surfar no Sul, no Sudeste e no Nordeste',
     description: 'Por que o mar fica mexido à tarde no verão, como o vento nordeste e o alísio mudam o dia em cada região e como achar a janela boa na previsão hora a hora.',
     intro:
@@ -268,6 +277,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'mare-e-surf',
+    published: '2026-12-03',
     title: 'Maré e surf: preamar, baixa-mar e como cada pico reage',
     description: 'Como funciona a maré, o que é o nível de redução das tábuas da Marinha e por que alguns picos só funcionam em certas fases.',
     intro:
@@ -311,6 +321,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'forca-da-onda-kj',
+    published: '2026-12-03',
     title: 'Força da onda em quilojoules: o que o número mostra',
     description: 'Por que altura e período juntos importam mais que a altura sozinha e como a energia de uma onda por metro de crista vira uma escala de fraca a pesada.',
     intro:
@@ -355,6 +366,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'frente-fria-e-ciclone',
+    published: '2026-12-06',
     title: 'Frente fria e ciclone: como nasce o swell do Sul e do Sudeste',
     description: 'Pista, duração e força do vento, o lado do ciclone que manda onda para o Brasil, quanto tempo o swell leva para chegar e como o vento muda antes e depois da frente.',
     intro:
@@ -409,6 +421,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'temporadas-do-surf-no-brasil',
+    published: '2026-12-06',
     title: 'Temporadas do surf no Brasil: quando cada região tem onda',
     description: 'Sul, Sudeste, Nordeste e Norte: de onde vem o swell em cada época do ano, como o vento costuma se comportar e o que esperar da água em cada trecho da costa.',
     intro:
@@ -461,6 +474,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'tipos-de-fundo',
+    published: '2026-12-06',
     title: 'Beach break, point break e fundo de pedra: como o fundo molda a onda',
     description: 'Por que o fundo decide o formato da onda, como bancos de areia, pontas, lajes e recifes reagem ao swell e à maré e o que muda na segurança em cada tipo de pico.',
     intro:
@@ -511,6 +525,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'correntes-de-retorno',
+    published: '2026-12-06',
     title: 'Correntes de retorno: como reconhecer e sair de uma',
     description: 'O que é a corrente de retorno, os sinais que ela deixa na superfície, o que fazer se ela te puxar e como os surfistas usam o canal a seu favor.',
     intro:
@@ -561,6 +576,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'como-observar-o-mar',
+    published: '2026-12-06',
     title: 'Como observar o mar antes de entrar',
     description: 'Um roteiro de 10 a 15 minutos na areia para conferir a previsão: contar as séries, achar o pico e o canal, ler o vento na água e marcar uma referência em terra.',
     intro:
@@ -612,6 +628,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'previsao-para-o-seu-nivel',
+    published: '2026-12-06',
     title: 'Qual previsão é boa para o seu nível de surf',
     description: 'Faixas de altura, força da onda, período e vento que costumam combinar com quem está começando, com o surfista intermediário e com o avançado, e os sinais de que o dia é para ficar fora.',
     intro:
@@ -669,6 +686,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'onde-aprender-surf-no-brasil',
+    published: '2026-12-17',
     title: 'Onde aprender surf no Brasil: praias para iniciantes em cada estado',
     description: 'Praias de mar mais manso para começar a surfar em Santa Catarina, São Paulo (Guarujá e Santos), Rio, Espírito Santo, Bahia, Alagoas, Pernambuco e Ceará, e a previsão que deixa cada uma boa para a primeira aula.',
     intro:
@@ -788,6 +806,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'escolher-prancha',
+    published: '2026-12-06',
     title: 'Como escolher a prancha: volume, formato e a previsão do dia',
     description: 'Litragem por peso e nível, os principais modelos (longboard, funboard, fish, pranchinha e gun) e como combinar a prancha com o tamanho e a força do mar.',
     intro:
@@ -840,6 +859,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'roupa-de-borracha-e-temperatura-da-agua',
+    published: '2026-12-06',
     title: 'Roupa de borracha e temperatura da água: o que vestir em cada época',
     description: 'O que significam 3/2 e 4/3, qual roupa usar em cada faixa de temperatura da água, como a ressurgência esfria o mar no verão e como o vento muda a sensação térmica.',
     intro:
@@ -888,6 +908,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'etiqueta-no-pico',
+    published: '2026-12-06',
     title: 'Etiqueta no pico: prioridade, rabeada e convivência no mar',
     description: 'As regras não escritas que evitam acidentes e brigas no outside: quem tem a vez na onda, o que é rabear, como remar para fora sem atrapalhar e como chegar num pico novo.',
     intro:
@@ -940,6 +961,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'por-que-a-previsao-erra',
+    published: '2026-12-06',
     title: 'Por que a previsão de ondas erra e como conferir',
     description: 'Os limites dos modelos de onda e de vento, os erros mais comuns perto da costa e como usar boias, câmeras e o seu próprio histórico de sessões para confiar mais na previsão.',
     intro:
@@ -986,6 +1008,7 @@ export const GUIA: GuiaArticle[] = [
   },
   {
     slug: 'glossario',
+    published: '2026-12-03',
     title: 'Glossário de previsão de ondas e surf',
     description: 'Os termos mais usados em previsões de ondas, no surf e no bodyboard, explicados de forma simples.',
     intro: 'Termos que aparecem nas previsões e nas conversas no pico, em ordem alfabética.',
@@ -1065,3 +1088,13 @@ export const GUIA: GuiaArticle[] = [
 ]
 
 export const GUIA_SLUGS = GUIA.map((a) => a.slug)
+
+/** Data da última versão de cada artigo (para o lastmod do sitemap). */
+export const GUIA_LASTMOD: Record<string, string> = Object.fromEntries(GUIA.map((a) => [a.slug, a.updated ?? a.published]))
+
+/** "17 de dezembro de 2026" (sem depender do fuso de quem lê). */
+export function dataPorExtenso(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number)
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+  return `${d} de ${meses[m - 1]} de ${y}`
+}
