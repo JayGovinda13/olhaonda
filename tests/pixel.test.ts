@@ -108,5 +108,6 @@ test('nunca mede endereços com credenciais nem telas de senha e administração
   }
   assert.equal(sensitiveUrl('https://olhaonda.com/?utm_source=meta&fbclid=x'), false)
   assert.equal(excludedPath('/en/redefinir-senha'), true)
+  assert.equal(excludedPath('/descadastrar'), true)
   assert.equal(excludedPath('/en/pico/joaquina'), false)
 })

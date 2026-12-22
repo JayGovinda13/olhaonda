@@ -4,6 +4,14 @@ import type { SpotPrefs } from '../../supabase/functions/_shared/core/prefs.ts'
 import type { DailySummary } from '../../supabase/functions/_shared/core/summary.ts'
 import type { Utm } from '../lib/utm'
 
+/** Senha certa, mas a conta ainda não confirmou o e-mail: a tela oferece reenviar o link. */
+export class EmailNotConfirmedError extends Error {
+  constructor() {
+    super('Falta confirmar o seu e-mail. Abra o link que enviamos no cadastro (veja também o spam) ou peça outro abaixo.')
+    this.name = 'EmailNotConfirmedError'
+  }
+}
+
 export type Modality = 'surf' | 'bodyboard' | 'ambos'
 export type Level = 'iniciante' | 'intermediario' | 'avancado'
 export const MODALITY_LABEL: Record<Modality, string> = { surf: 'Surf', bodyboard: 'Bodyboard', ambos: 'Surf e bodyboard' }
@@ -333,6 +341,14 @@ export type NewThread = { title: string; body: string; category: ForumCategory; 
 export type { AlertEventType, AlertState, DailySummary, SpotPrefs }
 export type NewSession = { spotId: string; date: string; period: Period; title: string | null; priceCents: number }
 
+export type AdminEmailStats = {
+  unconfirmed: number
+  inactive30d: number
+  optedOut: number
+  remindersSent30d: number
+  comebacksSent30d: number
+}
+
 export interface Backend {
   readonly mode: 'demo' | 'supabase'
 
@@ -346,6 +362,10 @@ export interface Backend {
     usernameAvailable(username: string): Promise<boolean>
     /** "Esqueci a senha": manda o link de redefinição. Não revela se o e-mail tem conta. */
     requestPasswordReset(email: string): Promise<{ demoLink?: string }>
+    /** Manda de novo o link de confirmação do cadastro. Não revela se o e-mail tem conta. */
+    resendConfirmation(email: string): Promise<void>
+    /** Para de receber os e-mails do OlhaOnda (lembretes e "volta pro mar") pelo link do próprio e-mail. */
+    emailUnsubscribe(token: string): Promise<boolean>
     /** A sessão atual veio de um link de redefinição de senha (só nela vale setNewPassword). */
     recoveryActive(): boolean
     /** Marca que a conta aberta está usando o site agora (última visita, vista pelo administrador). */
@@ -423,6 +443,8 @@ export interface Backend {
     updateProfile(userId: string, name: string, username: string | null): Promise<void>
     /** Painel de acessos (só administrador). days: 1 = hoje. */
     traffic(days: number, env: TrafficEnv): Promise<AdminTraffic>
+    /** Lembretes de confirmação e "volta pro mar" enviados (só administrador). */
+    emailStats(): Promise<AdminEmailStats>
   }
 
   /** Medidor de acessos: registra uma página vista. Nunca lança erro. */

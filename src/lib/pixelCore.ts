@@ -39,7 +39,7 @@ export function sensitiveUrl(href: string) {
 }
 
 /** Telas que não são medidas (com ou sem o prefixo de idioma). */
-export const excludedPath = (path: string) => /^(\/en)?\/(admin|redefinir-senha)(\/|$)/.test(path)
+export const excludedPath = (path: string) => /^(\/en)?\/(admin|redefinir-senha|descadastrar)(\/|$)/.test(path)
 
 export function createPixel({ id, consented, window: win, document: doc }: PixelDeps) {
   let fbq: Fbq | undefined

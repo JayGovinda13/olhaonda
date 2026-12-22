@@ -142,6 +142,7 @@ export default function SignUpPage() {
           Enviamos um link para <b>{confirm}</b>. Abra o e-mail e toque no link para ativar a conta. Seus picos favoritos já ficam salvos
           e os avisos começam assim que você entrar.
         </Typography>
+        <ResendConfirmation email={confirm} />
       </Paper>
     )
 
@@ -283,5 +284,40 @@ export default function SignUpPage() {
         </Stack>
       </Paper>
     </Box>
+  )
+}
+
+/** Não chegou? Reenvia o link de confirmação (com espera entre um pedido e outro). */
+function ResendConfirmation({ email }: { email: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle')
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <Stack spacing={1.5} sx={{ mt: 3, alignItems: 'center' }}>
+      <Typography variant="body2" sx={{ opacity: 0.7 }}>
+        Não chegou? Veja o spam e a aba Promoções. Se não estiver lá, peça outro.
+      </Typography>
+      {error && <Alert severity="error">{error}</Alert>}
+      {state === 'sent' ? (
+        <Alert severity="success">Enviamos um novo link para {email}.</Alert>
+      ) : (
+        <Button
+          variant="outlined"
+          disabled={state === 'busy'}
+          onClick={async () => {
+            setState('busy')
+            setError(null)
+            try {
+              await backend.auth.resendConfirmation(email)
+              setState('sent')
+            } catch (e) {
+              setError(e instanceof Error ? e.message : 'Não foi possível reenviar agora.')
+              setState('idle')
+            }
+          }}
+        >
+          Reenviar e-mail de confirmação
+        </Button>
+      )}
+    </Stack>
   )
 }
