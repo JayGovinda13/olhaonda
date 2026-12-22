@@ -224,6 +224,81 @@ export const PICO_TEXTS: Record<string, string[]> = {
     'Olha para o sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de oeste e noroeste. É um beach break de fundo de areia com direitas e esquerdas, e costuma ter onda maior que as praias perto da vila.',
     'Não tem estrutura na areia, então leve água e o que precisar. Com mar grande, a onda é forte e as correntes também: é um pico para quem tem experiência.',
   ],
+  'sqr-vila': [
+    'A Praia da Vila fica no centro de Saquarema, ao pé do morro da igreja de Nossa Senhora de Nazareth, ao lado de Itaúna. Perto dela fica a barra da lagoa de Saquarema, onde a água da lagoa encontra o mar.',
+    'Olha para o sul e recebe os swells de sul e sudoeste das frentes frias, como Itaúna, mas costuma ter ondas um pouco menores e menos crowd. O terral é o vento de norte. A saída da lagoa muda o fundo e, com o tempo, a posição dos bancos.',
+    'É uma alternativa para quem quer fugir do crowd de Itaúna nos dias bons ou para quem está ganhando experiência. Com mar grande a onda também fica forte, e há correnteza perto da barra da lagoa, principalmente com a maré vazando.',
+  ],
+  'arc-grande': [
+    'A Praia Grande de Arraial do Cabo é uma praia longa, de areia branca, que começa junto ao centro da cidade e segue em direção a Figueira. A água é famosa por ser fria: a ressurgência típica da região traz água do fundo do mar para a superfície, principalmente com o vento nordeste.',
+    'Ao contrário da maior parte do litoral fluminense, a praia olha para o sudoeste. Por isso recebe bem os swells de sudoeste e sul, e o vento nordeste, que estraga tantas praias da região, aqui é terral e deixa a onda lisa. É uma das ondas mais fortes da Região dos Lagos.',
+    'Com swell grande a onda quebra pesada e perto da areia, e as correntes ficam fortes: é pico para quem tem experiência. Leve roupa de borracha mesmo no verão, porque a água pode ficar bem gelada.',
+  ],
+  'cbf-forte': [
+    'A Praia do Forte é a praia mais conhecida de Cabo Frio, no centro da cidade, com o Forte São Mateus no canto. É uma praia longa, de areia branca e fina, muito cheia no verão.',
+    'Olha para o sudeste e recebe swells de sul, sudeste e leste. O terral é o vento de noroeste. O nordeste, frequente na região, entra de lado e costuma deixar o mar mexido, então as manhãs são a melhor hora. Como em Arraial, a água pode ficar fria por causa da ressurgência.',
+    'A onda costuma ser mais tranquila que nas praias abertas da região, o que faz da Praia do Forte um bom lugar para aprender nos dias pequenos. No verão a praia lota, e é bom ficar atento aos banhistas e às áreas sinalizadas pelos salva-vidas.',
+  ],
+  'bzs-brava': [
+    'A Praia Brava é a principal praia de surf de Búzios, na ponta leste da península, com acesso por uma estrada de terra. É menor e mais rústica que as praias do centro, cercada de morros com vegetação.',
+    'Olha para o leste e recebe bem os swells de leste e sudeste, e com swell de sul grande também entra onda. O terral é o vento de oeste e sudoeste. Como a maioria das praias de Búzios é abrigada, a Brava costuma ser a que tem onda quando o resto da península está flat.',
+    'A onda pode ser forte, e as pedras dos cantos pedem atenção. Nos fins de semana de mar bom o crowd local é grande. A estrutura na praia é pequena, então leve o que precisar.',
+  ],
+  'for-futuro': [
+    'A Praia do Futuro é a praia mais conhecida de Fortaleza para o banho de mar, com uma longa fila de barracas na areia. É um beach break longo, de fundo de areia, aberto ao mar.',
+    'O mar de Fortaleza é movido principalmente pelo vento alísio de leste, que forma ondas de vento quase o ano todo. Os melhores dias de surf vêm com os swells de norte, de dezembro a abril. O vento costuma ficar mais forte à tarde, então as manhãs são melhores.',
+    'É uma praia movimentada, com escolas de surf e muitos banhistas nos fins de semana. Com mar mexido, as correntes de retorno aparecem entre os bancos; entre perto dos postos de salva-vidas.',
+  ],
+  'cau-icarai': [
+    'O Icaraí fica em Caucaia, na região metropolitana de Fortaleza. A praia sofre com a erosão há anos, e parte da orla é protegida por estruturas de contenção, o que muda bastante o fundo e o desenho da onda de um ano para outro.',
+    'Olha para o norte e funciona melhor com os swells de norte que chegam ao Ceará de dezembro a abril. O vento alísio de leste sopra quase o ano todo, mais forte à tarde, então as manhãs costumam ser mais lisas.',
+    'Há pedras e estruturas de contenção na beira em alguns trechos, então observe o mar e escolha bem onde entrar e sair. Fora da temporada de swell de norte, o mar costuma ficar pequeno e mexido pelo vento.',
+  ],
+  'msj-praiadoforte': [
+    'A Praia do Forte, em Mata de São João, a cerca de 80 km de Salvador, é conhecida pela base do Projeto Tamar, de proteção das tartarugas marinhas, e pelas ruínas do Castelo Garcia d’Ávila. Na maré baixa, os recifes formam piscinas naturais perto da vila.',
+    'O surf acontece nos trechos de mar aberto, fora da proteção dos recifes. Funciona com swells de sudeste e leste, mais fortes de abril a setembro, e o vento alísio de leste e sudeste deixa as manhãs como a melhor hora.',
+    'O fundo tem recife em boa parte da praia, então conheça os canais de entrada e saída e use o leash. Respeite as áreas de desova das tartarugas, sinalizadas na areia, principalmente entre setembro e março.',
+  ],
+  'itc-ribeira': [
+    'A Ribeira é a praia mais perto da vila de Itacaré, no fim da estrada que passa pelas outras praias urbanas. Pequena e cercada de mata, recebe um rio que forma piscinas e pequenas cachoeiras um pouco acima da praia.',
+    'Olha para o leste e fica mais protegida que as praias da trilha. Funciona com swells de leste e sudeste, e com mar grande ela costuma ficar com ondas mais controladas que as vizinhas. O terral é o vento de oeste.',
+    'É uma das praias mais usadas para aprender a surfar em Itacaré, com escolas de surf. Nos dias de mar grande, atenção às pedras nos cantos e à correnteza perto do rio.',
+  ],
+  'itc-havaizinho': [
+    'O Havaizinho é uma das praias da trilha ao sul de Itacaré, entre a Engenhoca e Itacarezinho, acessível a pé a partir da rodovia que liga Itacaré a Ilhéus. O nome vem das ondas fortes, que lembram as do Havaí nos dias bons.',
+    'Olha para o leste e recebe bem os swells de leste e sudeste. O terral é o vento de oeste. É uma praia exposta, que costuma ter mais onda que as praias perto da vila.',
+    'Não há estrutura na areia, então leve água e o que precisar. Com mar grande a onda é forte, e é pico para quem tem experiência. Combine a volta antes de escurecer, porque a trilha passa pela mata.',
+  ],
+  'ipj-pontalmaracaipe': [
+    'O Pontal de Maracaípe fica no encontro do rio Maracaípe com o mar, em Ipojuca, ao lado da praia de Maracaípe. O manguezal do rio é conhecido pelos passeios de jangada para ver cavalos-marinhos.',
+    'O surf acontece nos bancos de areia perto da boca do rio. Funciona com swells de sudeste e leste, e o terral é o vento de oeste a noroeste. A maré e a saída do rio mudam muito o fundo, então o melhor pico varia de semana para semana.',
+    'A correnteza na boca do rio é forte, principalmente com a maré vazando. É bom observar o mar antes de entrar e ficar longe do canal por onde passam as jangadas.',
+  ],
+  'itj-brava': [
+    'A Praia Brava fica entre Itajaí e Balneário Camboriú e é a praia de surf mais conhecida dessa parte do litoral catarinense. Já recebeu campeonatos e, nos últimos anos, ganhou prédios e muito movimento na orla.',
+    'Olha para o leste e recebe swells de leste, sudeste e sul. O terral é o vento de oeste. Por ser mais aberta que as praias vizinhas, é a mais consistente da região e costuma ter onda quando Balneário Camboriú está flat.',
+    'O crowd é grande nos fins de semana e no verão. Com mar grande as correntes de retorno aparecem entre os bancos; para iniciantes, os dias menores e o meio da praia são a melhor opção.',
+  ],
+  'uba-sununga': [
+    'A Sununga fica no sul de Ubatuba, perto da Lagoinha, e é conhecida pela Gruta que Chora, uma caverna no costão onde a água pinga do teto. A praia é pequena e de tombo, com areia grossa e o fundo caindo rápido.',
+    'Diferente da maioria das praias de Ubatuba, olha para o sul-sudoeste e recebe bem os swells de sul e sudoeste. O terral é o vento de nordeste. A onda quebra forte e perto da areia, um shorebreak que atrai bodyboarders.',
+    'Com mar grande a Sununga é perigosa: a onda é pesada e a correnteza junto à areia é forte. Não é lugar para iniciantes nem para banho de mar nesses dias.',
+  ],
+  'sse-brava': [
+    'A Praia Brava de São Sebastião fica entre Boiçucanga e Maresias e só se chega por trilha, a partir do canto de Boiçucanga. É uma praia deserta, cercada de mata atlântica e sem construções.',
+    'Olha para o sul e recebe em cheio os swells de sul e sudoeste. O terral é o vento de norte. Como é bem exposta, costuma ter mais onda que Boiçucanga e Camburi, e a onda é forte.',
+    'Não há estrutura nem salva-vidas, e a trilha leva cerca de meia hora. Só entre no mar se tiver experiência, avise alguém do seu plano e leve o seu lixo de volta.',
+  ],
+  'fln-mocambique': [
+    'O Moçambique é a praia mais longa da Ilha de Santa Catarina, com mais de 8 km entre a Barra da Lagoa e o Santinho. Fica dentro do Parque Estadual do Rio Vermelho, sem prédios na orla, com restinga e mata atrás da areia.',
+    'É um beach break exposto, que olha para o leste e recebe swells de leste, sudeste e nordeste. O terral é o vento de oeste. Por ser tão longa, a praia tem picos diferentes ao longo da areia, e quase sempre dá para surfar com pouca gente.',
+    'Longe dos acessos não há estrutura nem salva-vidas. Com mar grande as correntes de retorno são fortes, então escolha bem o trecho e não entre sozinho.',
+  ],
+  'fln-ingleses': [
+    'Os Ingleses ficam no norte da Ilha de Santa Catarina e formam uma das praias mais movimentadas de Florianópolis no verão, com muitos prédios e pousadas. As dunas dos Ingleses, no canto sul, ligam a praia ao Santinho.',
+    'A praia olha para o nordeste e fica protegida dos swells de sul, que chegam bem menores. Funciona melhor com swell de leste e nordeste, e o vento sul e sudoeste costuma ser terral. Quando o mar está grande no sul da ilha, os Ingleses ficam mais calmos.',
+    'Nos dias normais as ondas são pequenas, boas para aprender, e há escolas de surf. No verão a praia lota de banhistas, então surfe longe das áreas de banho.',
+  ],
   'gua-pit-ilha': [
     'Pitangueiras é a praia central do Guarujá, junto à avenida e aos prédios do centro, e um dos picos de surf mais movimentados da Baixada Santista. A praia tem quatro picos principais: Sobre as Ondas, Canal, Ilha e Maluf. O pico da Ilha fica em frente à Ilha das Pitangueiras, que ajuda a organizar a ondulação.',
     'O fundo é de areia, com direitas e esquerdas. Funciona com swell de sul, sudeste e leste, a partir de menos de um metro, e aguenta até mais de dois metros. A maré não costuma atrapalhar.',
