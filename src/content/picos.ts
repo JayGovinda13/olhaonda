@@ -79,6 +79,151 @@ export const PICO_TEXTS: Record<string, string[]> = {
     'Funciona com swell de sudeste e leste, a partir de menos de um metro, e aguenta mais de dois metros. O terral é o vento de oeste a noroeste. A onda funciona em todas as marés, com preferência pela maré enchendo ou secando.',
     'É um pico para surfistas com experiência, por causa da força da onda. Nos dias de semana o mar costuma estar tranquilo, mas lota nos fins de semana. No Pontal de Maracaípe, onde o rio encontra o mar, há mangue e passeios para ver cavalos-marinhos.',
   ],
+  'nit-itacoatiara': [
+    'Itacoatiara fica na Região Oceânica de Niterói, entre costões de pedra e a mata do Parque Estadual da Serra da Tiririca. É uma praia curta, de areia grossa e fundo que cai rápido, famosa pela onda pesada que quebra perto da areia. É um dos templos do bodyboard brasileiro e recebe há anos campeonatos de ondas grandes.',
+    'A praia olha para o sul e recebe em cheio os swells de sul e sudoeste das frentes frias, por isso o outono e o inverno são a melhor época. O terral é o vento de norte. Com swell pequeno já existe onda; com swell grande, a arrebentação fecha a praia inteira e a onda vira um shorebreak muito forte.',
+    'Não é lugar para iniciante quando o mar sobe: a onda quebra no raso, a correnteza é forte e os costões ficam perigosos. Nos dias grandes, observe de fora antes de entrar e respeite quem conhece o pico. Nos fins de semana de sol a praia lota, e o acesso de carro pela Região Oceânica pode ficar demorado.',
+  ],
+  'rio-barra': [
+    'A Barra da Tijuca é uma das praias mais longas do Rio de Janeiro, e por isso tem vários picos ao longo da orla: o Quebra-Mar, junto ao canal da Joatinga, o Pepê e os postos em direção ao Recreio. O fundo é de areia e os bancos mudam de lugar depois de cada ressaca, então o melhor pico do mês nem sempre é o do mês anterior.',
+    'A praia olha para o sul e funciona com swells de sul, sudoeste e sudeste. O terral é o vento de norte e noroeste, comum de manhã cedo; o nordeste que entra nas tardes de verão deixa o mar mexido. No Quebra-Mar o molhe ajuda a segurar a areia e forma bancos que costumam render ondas mais bem desenhadas que no resto da orla.',
+    'Com acesso fácil e muita gente morando perto, o crowd é grande, principalmente no Quebra-Mar e no Pepê. Nos dias menores, os trechos entre os postos são mais tranquilos e servem para quem está aprendendo. Com mar grande, as valas entre os bancos formam correntes de retorno fortes, e os postos de salva-vidas são a referência para entrar.',
+  ],
+  'rio-macumba': [
+    'A Macumba fica entre o Recreio dos Bandeirantes e a Prainha, na zona oeste do Rio. É um beach break de fundo de areia, um dos picos mais consistentes da cidade, e por isso concentra escolas de surf e muitos surfistas de todos os níveis.',
+    'Olha para o sul-sudeste e recebe bem os swells de sul e sudeste. O terral é o vento de norte e noroeste; o nordeste das tardes de verão estraga o mar. Como pega quase toda ondulação, costuma ter onda quando outras praias da cidade estão flat, e funciona em várias marés, com os bancos definindo onde a onda abre melhor.',
+    'Nos dias pequenos é uma boa praia para aprender, com escolas na areia. Quando o swell cresce, a onda fica forte e as correntes aparecem entre os bancos. O crowd é grande nos fins de semana e fica mais leve cedo, nos dias de semana.',
+  ],
+  'rio-grumari': [
+    'Grumari fica numa área de proteção ambiental na zona oeste do Rio, depois da Prainha, sem prédios nem quiosques fixos na orla e cercada de morros com mata. A areia é grossa e avermelhada, e o fundo cai rápido, o que deixa a onda forte e cavada.',
+    'A praia olha para o sul e recebe os swells de sul, sudoeste e sudeste. O terral é o vento de norte. Com mar pequeno, a onda quebra perto da areia; com mar maior, abre em picos ao longo da praia. O nordeste das tardes de verão costuma bagunçar o mar, então as manhãs são a melhor hora.',
+    'Por ser mais afastada e com acesso por uma estrada estreita, Grumari tem menos crowd que a Macumba e a Prainha, mas também menos estrutura: leve água e não conte com salva-vidas em todos os trechos. O shorebreak e as correntes pedem experiência nos dias de swell.',
+  ],
+  'gar-ferrugem': [
+    'A Ferrugem é a praia mais movimentada de Garopaba no verão, conhecida tanto pelo surf quanto pelo movimento de jovens na alta temporada. É um beach break de fundo de areia, entre costões, com esquerdas e direitas que mudam com a posição dos bancos.',
+    'Olha para o sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de noroeste e oeste. Os cantos, junto aos costões, costumam ter ondas mais organizadas e alguma proteção do vento, enquanto o meio da praia pega mais ondulação. A melhor época vai do outono à primavera, com as frentes frias.',
+    'Na temporada de verão o crowd é grande e a praia lota. Fora dela, o pico fica bem mais tranquilo. Nos dias pequenos, o meio da praia serve para iniciantes; com mar grande, atenção às correntes que se formam ao longo dos costões.',
+  ],
+  'fln-santinho': [
+    'O Santinho fica no norte da Ilha de Santa Catarina, entre os Ingleses e o Moçambique. É um beach break de fundo de areia, exposto e consistente. No costão do canto sul existem inscrições rupestres feitas por povos que viveram na ilha há milhares de anos, um dos sítios arqueológicos conhecidos de Florianópolis.',
+    'A praia olha para o leste e recebe swells de leste, sudeste e nordeste. O terral é o vento de oeste. Por ser aberta, pega onda em dias em que as praias mais protegidas do norte da ilha estão sem nada, e o vento sul das frentes frias entra de lado, o que às vezes ainda deixa o mar surfável.',
+    'Tem menos crowd que a Joaquina e a Mole, mas a onda pode ser forte e as correntes de retorno aparecem com o mar maior. Nos dias pequenos, a parte central da praia é a mais tranquila.',
+  ],
+  'fln-barradalagoa': [
+    'A Barra da Lagoa é uma vila de pescadores no leste de Florianópolis, onde o canal da Lagoa da Conceição encontra o mar entre molhes de pedra. A praia é uma das mais procuradas para aprender a surfar na ilha, com várias escolas e ondas geralmente mais calmas que nas praias vizinhas.',
+    'Olha para o nordeste e fica protegida dos swells de sul, que chegam bem menores aqui. Funciona melhor com swell de leste e nordeste, e o vento de sul e sudoeste, que estraga as praias abertas ao sul, costuma deixar a Barra mais arrumada. Quando o mar está grande no resto da ilha, a Barra é uma opção mais segura.',
+    'Nos dias pequenos é uma das melhores praias de Florianópolis para iniciantes. Atenção perto dos molhes e da saída do canal, onde a correnteza puxa com a maré vazando e passam barcos de pesca.',
+  ],
+  'uba-vermelhanorte': [
+    'A Vermelha do Norte é uma das praias de surf mais conhecidas de Ubatuba, ao norte do centro, cercada de mata e com acesso por uma trilha curta a partir da estrada. É um beach break de fundo de areia famoso pelas ondas cavadas e tubulares, e já recebeu campeonatos.',
+    'Olha para o sudeste e funciona com swells de sul, sudeste e leste. O terral é o vento de norte e noroeste. A onda quebra forte e rápida, e a maré muda bastante o desenho: com maré muito cheia a onda tende a fechar mais perto da areia.',
+    'É um pico para quem já tem experiência, principalmente nos dias de swell. O crowd local é grande e conhece bem a onda, então respeito à preferência é essencial. Leve o que precisar, porque a estrutura na praia é pequena.',
+  ],
+  'gua-tombo-forte': [
+    'A praia do Tombo, no Guarujá, é a praia de surf mais conhecida da cidade e foi uma das primeiras do Brasil a receber a certificação internacional Bandeira Azul, de qualidade ambiental. O Canto do Forte é o lado da praia junto ao costão, onde a onda costuma abrir com mais forma.',
+    'A praia olha para o sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de norte e noroeste. Por ser exposta, o Tombo costuma ter onda quando as praias centrais do Guarujá estão pequenas, e a onda é mais forte e cavada que na vizinha Pitangueiras.',
+    'O crowd é grande e cheio de surfistas experientes, principalmente nos fins de semana. Com mar grande a onda é pesada e as correntes perto do costão são fortes. Iniciantes aproveitam melhor os dias menores, longe do canto.',
+  ],
+  'sga-taiba': [
+    'A Taíba, em São Gonçalo do Amarante, a cerca de uma hora de Fortaleza, é mais famosa pelo kitesurf, mas também tem surf. A praia tem fundo de areia com trechos de pedra e fica numa vila de pescadores cercada de dunas e falésias baixas.',
+    'Olha para o norte, então as melhores ondas vêm com os swells de norte e nordeste que chegam ao litoral cearense entre dezembro e abril. O vento alísio de leste sopra forte quase o ano todo, principalmente à tarde e no segundo semestre, então a manhã é a melhor hora para surfar.',
+    'Fora da temporada de swell de norte o mar costuma ser pequeno e dominado pelo vento, ótimo para o kite e menos para o surf. Fique atento às pedras no fundo e às áreas usadas pelos kitesurfistas na água.',
+  ],
+  'jij-jericoacoara': [
+    'Jericoacoara, no litoral oeste do Ceará e dentro de um parque nacional, é conhecida pelo vento, pelo kitesurf e pelo pôr do sol na Duna do Pôr do Sol. O surf acontece principalmente na Malhada, uma direita de ponta que abre ao longo da ponta de pedra a leste da vila.',
+    'A onda depende dos swells de norte, que chegam ao Ceará de dezembro a abril. Nessa época, com swell bom, a Malhada forma direitas longas. O vento alísio de leste sopra forte quase o ano todo e, por ser de lado na ponta, as manhãs costumam ser mais lisas. No segundo semestre o vento domina e as ondas são menores.',
+    'O fundo tem pedras, então é bom entrar e sair pelos canais de areia e usar o leash. Na temporada de swell a vila recebe muitos visitantes, e o pico fica disputado nos melhores dias.',
+  ],
+  'fn-cacimba': [
+    'A Cacimba do Padre, em Fernando de Noronha, é a praia de surf mais famosa do arquipélago e uma das ondas mais conhecidas do Brasil, com o Morro Dois Irmãos no canto. Já recebeu etapas de campeonatos internacionais, e nos dias bons a onda é forte, rápida e tubular, quebrando sobre bancos de areia.',
+    'A praia olha para o noroeste, então depende dos swells de norte e noroeste gerados no Atlântico Norte, que chegam de dezembro a março. Fora dessa época o mar do lado de dentro da ilha costuma ficar calmo. O vento alísio de sudeste, que sopra quase o ano todo, vem de trás da praia e penteia a onda.',
+    'Com swell grande, a Cacimba é para surfistas experientes: a onda quebra perto da areia e com muita força. A praia fica dentro da área de proteção ambiental da ilha, então respeite as regras do parque e leve seu lixo de volta. Na temporada de swell o pico recebe surfistas do Brasil inteiro.',
+  ],
+  'fn-boldro': [
+    'O Boldró fica no lado de dentro de Fernando de Noronha, perto da Cacimba do Padre, e é outro pico conhecido da ilha. Acima da praia, o mirante do Boldró é um dos lugares mais procurados para ver o pôr do sol.',
+    'Como as vizinhas, a praia olha para o noroeste e depende dos swells de norte e noroeste que chegam de dezembro a março. Nessa época, com o alísio de sudeste soprando por trás da praia, as ondas costumam ficar lisas, principalmente de manhã.',
+    'Fora da temporada de swell o mar costuma ficar calmo. Com mar grande, a onda é forte e há pedras em partes da praia, então observe antes de entrar. Respeite as regras da área de proteção ambiental da ilha.',
+  ],
+  'imb-vila': [
+    'A Praia da Vila, em Imbituba, é uma das ondas mais fortes do sul do Brasil e recebeu etapas do circuito mundial de surf nos anos 2000. O Castelinho é o pico junto ao costão, onde a onda costuma abrir com mais forma e tamanho.',
+    'A praia olha para o leste-sudeste e funciona com swells de sul, sudeste e leste. O terral é o vento de oeste e noroeste. É uma praia muito exposta e consistente, que segura ondas grandes quando as frentes frias passam, principalmente do outono à primavera.',
+    'Com swell grande a onda é pesada e as correntes junto ao costão são fortes, então é pico para quem tem experiência. O crowd local é forte nos melhores dias. Nos dias pequenos, o meio da praia é mais tranquilo.',
+  ],
+  'imb-ibiraquera': [
+    'Ibiraquera, em Imbituba, entre a Praia do Rosa e a Praia da Vila, é conhecida também pela lagoa de Ibiraquera, muito usada para kitesurf e windsurf. A praia de mar aberto é um beach break de fundo de areia, longo e com vários picos.',
+    'Olha para o leste-sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de oeste. Por ser comprida, a praia permite fugir do crowd andando um pouco, e os bancos mudam de lugar depois das ressacas.',
+    'Tem menos movimento que o Rosa e a Vila, mas também menos estrutura na areia. Com mar grande, atenção às correntes de retorno entre os bancos e perto da saída da lagoa, quando ela está aberta para o mar.',
+  ],
+  'jag-farol': [
+    'O Farol de Santa Marta, no sul de Santa Catarina, é uma vila de pescadores em volta de um dos faróis mais antigos e altos do litoral brasileiro, inaugurado no fim do século 19. A ponta tem praias viradas para lados diferentes, o que dá opções de onda com vários swells e ventos.',
+    'A praia principal olha para o sudeste e recebe bem os swells de sul, sudeste e leste, com terral de noroeste. Como a ponta tem praias para outros lados, quando o vento estraga uma delas costuma valer a pena olhar a do outro lado do morro.',
+    'É um lugar afastado, com estrutura simples de vila. O mar ali pega muita energia: com frente fria e swell grande, as ondas e as correntes são fortes. Respeite os pescadores e as áreas de pesca na praia.',
+  ],
+  'fln-campeche': [
+    'O Campeche, no sul da Ilha de Santa Catarina, é uma praia longa e aberta, com a Ilha do Campeche à frente, conhecida pelas inscrições rupestres e pela água clara. O nome da avenida principal, Pequeno Príncipe, lembra Saint-Exupéry, que passava por ali nos tempos dos voos do correio aéreo francês.',
+    'É um beach break de fundo de areia que olha para o leste-sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de oeste e noroeste. A ilha em frente muda um pouco como a onda chega em cada trecho, e os bancos se reorganizam depois das ressacas.',
+    'Por ser longa, a praia tem picos para todos os níveis e o crowd se espalha. Nos dias grandes, as correntes de retorno são fortes; os postos de salva-vidas são a referência para entrar nos meses de verão.',
+  ],
+  'fln-matadeiro': [
+    'O Matadeiro fica no sul da Ilha de Santa Catarina, ao lado da Armação, e só se chega a pé, atravessando o rio e seguindo por uma trilha curta. A praia é pequena, cercada de morros com mata, e mantém um ar mais rústico que as vizinhas.',
+    'Olha para o leste-nordeste e recebe melhor os swells de leste. Com swell de sul grande a onda entra mais fraca, porque a praia fica protegida pela ponta. O terral é o vento de oeste e sudoeste, o que faz do Matadeiro uma opção quando o vento sul estraga as praias abertas.',
+    'O acesso a pé limita o crowd, mas também a estrutura: leve o que precisar. Atenção à saída do rio, que muda o fundo e forma correnteza com a maré vazando.',
+  ],
+  'fln-lagoinhaleste': [
+    'A Lagoinha do Leste é uma das praias mais selvagens de Florianópolis, dentro de um parque municipal e acessível só por trilha, a partir do Pântano do Sul ou do Matadeiro. Atrás da areia fica uma lagoa, e o Morro da Coroa fecha um dos cantos.',
+    'É um beach break exposto, que olha para o sudeste e recebe em cheio os swells de sul, sudeste e leste. O terral é o vento de noroeste. A onda costuma ser forte, e com frente fria o mar fica grande rápido.',
+    'Não há salva-vidas fixos nem estrutura, e a trilha leva de 40 minutos a mais de uma hora. Só entre no mar se tiver experiência, avise alguém do seu plano e leve água e o seu lixo de volta.',
+  ],
+  'san-josemenino': [
+    'O José Menino, no canto da praia de Santos junto a São Vicente, é ligado à história do surf no Brasil: foi em Santos que as primeiras pranchas apareceram no país, ainda na década de 1930. O Quebra-Mar é o pico junto à estrutura de pedra, que ajuda a segurar a areia e formar os bancos.',
+    'A praia olha para o sul e fica dentro da baía, então só tem onda com swell de sul e sudoeste com tamanho. Nos dias bons, o Quebra-Mar forma ondas mais organizadas que o resto da orla. O terral é o vento de norte.',
+    'O mar costuma ser pequeno, o que faz do José Menino um pico bom para aprender, com escolas de surf. Antes de entrar, confira a balneabilidade da praia nos boletins da Cetesb, principalmente depois de chuva forte.',
+  ],
+  'sv-itarare': [
+    'O Itararé é a praia de surf de São Vicente, ao lado da Ilha Porchat e junto da divisa com Santos. É um dos lugares mais procurados para aprender a surfar na Baixada Santista, com escolas na areia e ondas geralmente pequenas.',
+    'A praia olha para o sul e fica dentro da baía de Santos, então só recebe onda com swell de sul e sudoeste. O terral é o vento de norte. A Ilha Porchat protege um dos cantos, e o tamanho da onda muda bastante ao longo da praia.',
+    'Nos dias normais o mar é tranquilo e bom para iniciantes. Antes de entrar, confira a balneabilidade da praia nos boletins da Cetesb, principalmente depois de chuva forte.',
+  ],
+  'uba-grande': [
+    'A Praia Grande de Ubatuba fica perto do centro da cidade e é uma das praias mais movimentadas da região, com quiosques, prédios e muitas escolas de surf. É um beach break de fundo de areia com ondas para todos os níveis.',
+    'Olha para o sudeste e recebe swells de sul, sudeste e leste. O terral é o vento de noroeste e oeste. Nos dias pequenos a onda é mais fraca e boa para aprender; com swell, os picos dos cantos costumam ficar mais bem formados.',
+    'O acesso é fácil e o crowd é grande, principalmente no verão e nos feriados. Com mar grande, atenção às correntes entre os bancos.',
+  ],
+  'rio-recreio': [
+    'O Recreio dos Bandeirantes fica na zona oeste do Rio, entre a Barra e a Macumba. O canto junto à Pedra do Pontal é o trecho mais conhecido para o surf, e o resto da praia tem picos que mudam com a posição dos bancos.',
+    'A praia olha para o sul-sudeste e recebe bem os swells de sul e sudeste. O terral é o vento de norte e noroeste, mais comum de manhã; o nordeste das tardes de verão estraga o mar. A pedra protege um pouco do vento e do swell no canto, o que às vezes deixa a onda mais arrumada ali.',
+    'É um pico com escolas e surfistas de todos os níveis. Com mar grande, as correntes entre os bancos são fortes, e perto da pedra é preciso atenção. O crowd é maior nos fins de semana.',
+  ],
+  'rio-pepino': [
+    'O Pepino é o canto da praia de São Conrado onde pousam as asas-deltas e os parapentes que saltam da Pedra Bonita, com a Pedra da Gávea ao fundo. É um beach break de fundo de areia, conhecido pela onda forte e pelo shorebreak.',
+    'Olha para o sul e recebe os swells de sul e sudoeste das frentes frias. O terral é o vento de norte. O fundo cai rápido, então a onda tende a quebrar perto da areia, principalmente na maré cheia.',
+    'Com mar grande, o Pepino é para quem já tem experiência: a onda é pesada e as correntes são fortes. Nos fins de semana a praia lota, e é bom ficar longe da área de pouso dos voos livres.',
+  ],
+  'rio-leme': [
+    'O Leme é o canto leste da orla de Copacabana, junto à Pedra do Leme e ao forte que fica no alto dela. O canto é o lugar onde a orla costuma juntar os surfistas quando entra onda.',
+    'A praia olha para o sudeste e só tem onda boa com swell de sul e sudeste com tamanho, porque fica mais protegida que as praias abertas da zona oeste. O terral é o vento de noroeste e norte, mais comum de manhã.',
+    'Nos dias normais o mar é pequeno e calmo, bom para quem está começando. Com swell grande, a onda junto à pedra fica mais forte e é preciso atenção às pedras e às correntes do canto.',
+  ],
+  'for-titanzinho': [
+    'O Titanzinho fica no Serviluz, em Fortaleza, ao lado do espigão de pedras perto do farol do Mucuripe. É um dos picos mais tradicionais da cidade, com uma comunidade de surf forte e uma escola de surf que formou muitos atletas.',
+    'A onda depende dos swells de norte e nordeste, que chegam com mais força de dezembro a abril, e quebra junto ao espigão. O vento alísio de leste sopra quase o ano todo e mais forte à tarde, por isso as manhãs costumam ter o mar mais arrumado.',
+    'O pico é da comunidade local, então respeito é fundamental. Há pedras perto do espigão: entre e saia pela areia. Fora da temporada de swell de norte, a onda costuma ser pequena e mexida pelo vento.',
+  ],
+  'ssa-stellamaris': [
+    'Stella Maris fica no norte da orla de Salvador, perto do aeroporto, e é um dos picos mais conhecidos da cidade. A onda quebra sobre fundo de pedra e recife em vários trechos, e a praia é cheia de barracas e movimento.',
+    'Olha para o sudeste e recebe bem os swells de sul, sudeste e leste, principalmente no outono e no inverno. O terral é o vento de noroeste e oeste. A maré muda bastante a onda por causa do fundo de pedra: na maré muito seca, algumas partes ficam rasas demais.',
+    'É um pico com crowd local forte e surfistas experientes. Conheça a posição das pedras antes de entrar e use o leash. Para iniciantes, os dias pequenos e os trechos de areia são a melhor opção.',
+  ],
+  'mdd-frances': [
+    'A Praia do Francês, em Marechal Deodoro, a cerca de 20 km de Maceió, é conhecida pelas piscinas naturais formadas pela barreira de recifes. O surf acontece no trecho de mar aberto, fora da proteção do recife, onde há escolas de surf.',
+    'O swell que funciona vem de sudeste e leste, mais forte de abril a setembro. O vento alísio de sudeste e leste sopra quase o ano todo, então as manhãs costumam ser melhores. A maré muda muito a onda em cima do recife.',
+    'O fundo tem recife em boa parte da praia, então é importante conhecer os canais de entrada e saída e usar o leash. A praia é muito movimentada no verão e nos feriados.',
+  ],
+  'itc-engenhoca': [
+    'A Engenhoca é uma das praias de surf de Itacaré, acessível por uma trilha curta na mata a partir da rodovia que liga Itacaré a Ilhéus. É uma praia pequena e bonita, cercada de mata atlântica, com ondas fortes.',
+    'Olha para o sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de oeste e noroeste. É um beach break de fundo de areia com direitas e esquerdas, e costuma ter onda maior que as praias perto da vila.',
+    'Não tem estrutura na areia, então leve água e o que precisar. Com mar grande, a onda é forte e as correntes também: é um pico para quem tem experiência.',
+  ],
   'gua-pit-ilha': [
     'Pitangueiras é a praia central do Guarujá, junto à avenida e aos prédios do centro, e um dos picos de surf mais movimentados da Baixada Santista. A praia tem quatro picos principais: Sobre as Ondas, Canal, Ilha e Maluf. O pico da Ilha fica em frente à Ilha das Pitangueiras, que ajuda a organizar a ondulação.',
     'O fundo é de areia, com direitas e esquerdas. Funciona com swell de sul, sudeste e leste, a partir de menos de um metro, e aguenta até mais de dois metros. A maré não costuma atrapalhar.',

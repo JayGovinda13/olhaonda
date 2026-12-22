@@ -7,12 +7,11 @@ import { ConsentBanner } from '../components/ConsentBanner'
 import { Header } from '../components/Header'
 import { adsAllowed, adsenseIsLoaded } from '../lib/adsense'
 import { trackPageView } from '../lib/analytics'
+import { robotsFor } from '../lib/indexable'
 import { usePixelPageView } from '../lib/pixel'
 import { LogoMark } from '../components/Logo'
 import { CommunityEffects } from './CommunityEffects'
 
-/** Só estas páginas têm conteúdo próprio para os buscadores; o resto (conta, fórum fechado, admin, avisos) fica fora do índice. */
-const INDEXABLE = /^\/($|forum(\/[^/]+)?\/?$|pico\/[^/]+(\/forum)?\/?$|guia(\/[^/]+)?\/?$|sobre\/?$|regras\/?$|privacidade\/?$)/
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -25,7 +24,8 @@ export function Layout() {
   usePixelPageView(pathname)
   useEffect(() => {
     let m = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-oo]')
-    if (INDEXABLE.test(pathname)) {
+    const robots = robotsFor(pathname)
+    if (!robots) {
       m?.remove()
       return
     }
@@ -35,7 +35,7 @@ export function Layout() {
       m.dataset.oo = '1'
       document.head.appendChild(m)
     }
-    m.content = 'noindex, nofollow'
+    m.content = robots
   }, [pathname])
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>

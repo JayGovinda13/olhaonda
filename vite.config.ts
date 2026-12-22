@@ -58,28 +58,33 @@ function seo(mode: string, siteUrl: string): Plugin {
         server: { middlewareMode: true, hmr: false, ws: false },
       })
       let ids: string[] = []
-      let guia: string[] = []
+      let guia: [string, string][] = []
       let forum = false
       try {
         const mod = (await server.ssrLoadModule('/src/data/spots.ts')) as { SPOTS: { id: string }[] }
         ids = mod.SPOTS.map((s) => s.id)
-        const g = (await server.ssrLoadModule('/src/content/guia.ts')) as { GUIA_SLUGS: string[] }
-        guia = g.GUIA_SLUGS
+        // só picos com texto próprio: os outros são o mesmo modelo de texto e ficam fora do índice (src/lib/indexable.ts)
+        const p = (await server.ssrLoadModule('/src/content/picos.ts')) as { hasPicoText: (id: string) => boolean }
+        ids = ids.filter((id) => p.hasPicoText(id))
+        const g = (await server.ssrLoadModule('/src/content/guia.ts')) as { GUIA_LASTMOD: Record<string, string> }
+        guia = Object.entries(g.GUIA_LASTMOD)
         const e = (await server.ssrLoadModule('/src/config/env.ts')) as { FEATURES: { forum: boolean } }
         forum = e.FEATURES.forum
       } finally {
         await server.close()
       }
       const today = new Date().toISOString().slice(0, 10)
-      const url = (path: string, freq: string, prio: string) =>
-        `  <url><loc>${siteUrl}${path}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`
+      const url = (path: string, freq: string, prio: string, lastmod = today) =>
+        `  <url><loc>${siteUrl}${path}</loc><lastmod>${lastmod}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`
+      // o guia muda quando entra um artigo novo; cada artigo, na data em que foi publicado ou revisado
+      const guiaLastmod = guia.map(([, d]) => d).sort().at(-1) ?? today
       const urls = [
         url('/', 'daily', '1.0'),
         ...ids.map((id) => url(`/pico/${id}`, 'hourly', '0.8')),
         // fórum desligado neste ambiente = página inexistente: não pode ir para o sitemap
         ...(forum ? [url('/forum', 'daily', '0.6')] : []),
-        url('/guia', 'monthly', '0.7'),
-        ...guia.map((slug) => url(`/guia/${slug}`, 'monthly', '0.7')),
+        url('/guia', 'weekly', '0.7', guiaLastmod),
+        ...guia.map(([slug, d]) => url(`/guia/${slug}`, 'monthly', '0.7', d)),
         url('/sobre', 'monthly', '0.4'),
         url('/regras', 'yearly', '0.3'),
         url('/privacidade', 'yearly', '0.2'),
@@ -144,6 +149,7 @@ function prerender(mode: string, siteUrl: string): Plugin {
       try {
         const mod = (await server.ssrLoadModule('/src/prerender.tsx')) as {
           PATHS: string[]
+          robotsFor: (p: string) => string | null
           render: (p: string) => { html: string; meta: { title: string; description: string; path: string } }
         }
         const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
@@ -159,7 +165,9 @@ function prerender(mode: string, siteUrl: string): Plugin {
         }
         for (const path of mod.PATHS) {
           const { html, meta } = mod.render(path)
-          const page = withMeta(shell, meta).replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+          let page = withMeta(shell, meta).replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+          const robots = mod.robotsFor(path)
+          if (robots) page = page.replace('</head>', `    <meta name="robots" content="${robots}" />\n  </head>`)
           const dir = join(outDir, path)
           mkdirSync(dir, { recursive: true })
           writeFileSync(join(dir, 'index.html'), page)
