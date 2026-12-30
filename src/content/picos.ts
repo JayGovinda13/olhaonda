@@ -381,7 +381,7 @@ export const PICO_TEXTS: Record<string, string[]> = {
   ],
   'ssa-itapoa': [
     'Itapuã fica no norte da orla de Salvador, em volta do farol de Itapuã, e ficou famosa na música de Vinicius de Moraes e Toquinho. A praia tem recifes, coqueiros e barracas.',
-    'Como o resto da orla atlântica de Salvador, olha para o mar aberto a sudeste e recebe os swells de sul, sudeste e leste. A onda quebra sobre recifes e areia, e a maré é decisiva: na maré seca algumas partes ficam rasas demais. O vento alísio de leste e sudeste deixa as manhãs como a melhor hora.',
+    'A praia fica a oeste da ponta do farol, que a abriga em parte, e por isso olha mais para o sul-sudoeste que as vizinhas Stella Maris e Flamengo. Recebe melhor os swells de sul. A onda quebra sobre recifes e areia, e a maré é decisiva: na maré seca algumas partes ficam rasas demais. O vento alísio de leste e sudeste deixa as manhãs como a melhor hora.',
     'Conheça a posição dos recifes antes de entrar e use o leash. A praia é cheia de banhistas, principalmente nos fins de semana.',
   ],
   'msj-imbassai': [
