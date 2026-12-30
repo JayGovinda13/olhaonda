@@ -315,12 +315,12 @@ export const PICO_TEXTS: Record<string, string[]> = {
     'Perto do canal do Jardim de Alah a qualidade da água piora depois de chuva: confira os boletins de balneabilidade do Inea antes de entrar. O crowd é grande nos dias bons, principalmente no canto.',
   ],
   'nit-piratininga': [
-    'Piratininga fica na Região Oceânica de Niterói, com a lagoa de Piratininga atrás da praia. É uma praia longa, de fundo de areia, entre Charitas e Camboinhas, com vários picos ao longo da areia.',
+    'Piratininga fica na Região Oceânica de Niterói, com a lagoa de Piratininga atrás da praia. É uma praia longa, de fundo de areia, com vários picos ao longo da areia; a leste vêm a praia do Sossego e, depois, Camboinhas.',
     'Olha para o sul e recebe os swells de sul e sudoeste das frentes frias. O terral é o vento de norte. A onda costuma ser mais fraca que a de Itacoatiara, o que faz de Piratininga uma boa opção para quem está ganhando experiência.',
     'Nos fins de semana de sol a praia lota de banhistas. Com mar grande, atenção às correntes de retorno entre os bancos.',
   ],
   'nit-itaipu': [
-    'Itaipu fica no fim da Região Oceânica de Niterói, ao lado do canal que liga a lagoa de Itaipu ao mar. Tem uma colônia de pescadores tradicional e, nas ruínas do antigo Recolhimento de Santa Teresa, o Museu de Arqueologia de Itaipu.',
+    'Itaipu fica na Região Oceânica de Niterói, entre Camboinhas e Itacoatiara, ao lado do canal que liga a lagoa de Itaipu ao mar. Tem uma colônia de pescadores tradicional e, nas ruínas do antigo Recolhimento de Santa Teresa, o Museu de Arqueologia de Itaipu.',
     'A praia olha para o sul-sudoeste e fica parcialmente protegida pelas ilhas em frente, então as ondas costumam ser menores que em Itacoatiara. Funciona com swells de sul e sudoeste, e o terral é o vento de norte e nordeste.',
     'Nos dias normais é uma praia boa para aprender e para o stand up paddle. Atenção à correnteza no canal, principalmente com a maré vazando, e aos barcos de pesca que saem da colônia.',
   ],
@@ -371,7 +371,7 @@ export const PICO_TEXTS: Record<string, string[]> = {
   ],
   'rec-boaviagem': [
     'Boa Viagem é a principal praia de Recife, com uma linha de recifes que forma piscinas naturais na maré baixa. É também uma das áreas com mais incidentes com tubarão no Brasil.',
-    'Por causa desses incidentes, uma lei estadual proíbe o surf e o bodyboard em um trecho do litoral de Recife e Jaboatão dos Guararapes, que inclui Boa Viagem. Mostramos a previsão do mar para quem acompanha as condições, mas ela não é um convite para surfar aqui.',
+    'Por causa desses incidentes, um decreto estadual (nº 21.402/1999) proíbe o surf, o bodyboard e outras atividades aquáticas no trecho entre Olinda e o Cabo de Santo Agostinho, que inclui Boa Viagem, com exceção dos locais protegidos indicados pelo Corpo de Bombeiros. Mostramos a previsão do mar para quem acompanha as condições, mas ela não é um convite para surfar aqui.',
     'Para banho, siga as placas e as orientações dos salva-vidas: evite entrar com maré cheia, depois de chuva, fora da área dos recifes ou em águas mais fundas. Quem quer surfar em Pernambuco costuma ir para o litoral sul, como Maracaípe.',
   ],
   'ssa-farol': [
@@ -381,7 +381,7 @@ export const PICO_TEXTS: Record<string, string[]> = {
   ],
   'ssa-itapoa': [
     'Itapuã fica no norte da orla de Salvador, em volta do farol de Itapuã, e ficou famosa na música de Vinicius de Moraes e Toquinho. A praia tem recifes, coqueiros e barracas.',
-    'Olha para o sul-sudoeste e recebe os swells de sul e sudeste. A onda quebra sobre recifes e areia, e a maré é decisiva: na maré seca algumas partes ficam rasas demais. O vento alísio de leste e sudeste deixa as manhãs como a melhor hora.',
+    'Como o resto da orla atlântica de Salvador, olha para o mar aberto a sudeste e recebe os swells de sul, sudeste e leste. A onda quebra sobre recifes e areia, e a maré é decisiva: na maré seca algumas partes ficam rasas demais. O vento alísio de leste e sudeste deixa as manhãs como a melhor hora.',
     'Conheça a posição dos recifes antes de entrar e use o leash. A praia é cheia de banhistas, principalmente nos fins de semana.',
   ],
   'msj-imbassai': [
@@ -397,7 +397,7 @@ export const PICO_TEXTS: Record<string, string[]> = {
   'itc-itacarezinho': [
     'Itacarezinho é a praia mais longa da costa de Itacaré, com cerca de 4 km de areia, coqueiral e um rio que deságua no canto. Fica ao sul das praias da trilha, com acesso pela rodovia que liga Itacaré a Ilhéus.',
     'Olha para o leste-sudeste e recebe bem os swells de sul, sudeste e leste. O terral é o vento de oeste. Por ser longa e exposta, tem vários picos e costuma ter onda quando as praias perto da vila estão pequenas.',
-    'A praia é mais vazia que as de Itacaré, com pouca estrutura e sem salva-vidas em boa parte da areia. Com mar grande, as correntes são fortes, então não entre sozinho.',
+    'A praia é mais vazia que as de Itacaré e tem pouca estrutura. Com mar grande, as correntes são fortes, então não entre sozinho.',
   ],
   'gua-pit-ilha': [
     'Pitangueiras é a praia central do Guarujá, junto à avenida e aos prédios do centro, e um dos picos de surf mais movimentados da Baixada Santista. A praia tem quatro picos principais: Sobre as Ondas, Canal, Ilha e Maluf. O pico da Ilha fica em frente à Ilha das Pitangueiras, que ajuda a organizar a ondulação.',
