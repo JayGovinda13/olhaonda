@@ -112,3 +112,30 @@ update public.app_settings set invite_only = false; -- abre para qualquer conta 
 
 Aumente `max_members` ou desligue `invite_only`, e só então divulgue o site. Para fotos e WhatsApp: ligue as flags correspondentes
 (`VITE_FEATURE_PHOTOS`, `VITE_FEATURE_WHATSAPP`) e siga `docs/whatsapp.md`.
+
+## E-mails de volta (lembrete de confirmação e "volta pro mar")
+
+Migration `20261219000000_emails_reativacao.sql` e funções `email-lifecycle` e `email-unsubscribe`. Todo dia às 10:07 (Brasília):
+
+- **Quem não confirmou o e-mail** recebe o link de confirmação de novo, 1 dia e 4 dias depois do cadastro (no máximo 2 vezes).
+  Sai pelo e-mail "Confirm signup" do Supabase Auth, então o texto é o do modelo em Auth → Email Templates.
+- **Quem sumiu há 30+ dias** (última visita, não último login) recebe o "volta pro mar": o resumo do dia do primeiro pico
+  favorito e links para os outros. No máximo 1 a cada 45 dias e 3 no total. Sai pelo Resend.
+- Todo "volta pro mar" tem link de descadastro (`/descadastrar?t=...`) e o cabeçalho de um clique do Gmail. Quem sai não recebe mais nenhum dos dois.
+- No login, quem tenta entrar sem ter confirmado vê o aviso em português e o botão **Reenviar e-mail de confirmação**; a tela
+  "Confirme seu e-mail" do cadastro também tem o botão.
+- O resumo do `/admin` mostra quantos lembretes e "volta pro mar" saíram e quantas pessoas saíram da lista.
+
+Para ligar:
+
+1. **Resend** (resend.com, grátis até 3.000 e-mails/mês): crie a conta, adicione o domínio `olhaonda.com` e coloque na Cloudflare
+   os registros DNS que ele mostrar (SPF, DKIM e, de preferência, DMARC). Crie uma API key.
+2. **Supabase → Auth → SMTP Settings**: ligue o SMTP próprio com o Resend (host `smtp.resend.com`, porta 465, usuário `resend`,
+   senha = a API key, remetente `ola@olhaonda.com`). Sem isso o Supabase manda só uns poucos e-mails por hora e os lembretes travam.
+   Em **Email Templates → Confirm signup**, cole o modelo de `docs/email-confirmar-cadastro.html`.
+3. **GitHub → Environments → `production`** (e `staging`, se o projeto Supabase é o mesmo, basta um): segredo `RESEND_API_KEY`,
+   variáveis `EMAIL_FROM="OlhaOnda <ola@olhaonda.com>"` e, quando quiser começar a enviar, `EMAIL_LIFECYCLE_ENABLED=true`.
+   Sem essa variável a rodada só conta quem receberia.
+4. No SQL Editor, uma vez: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/email-lifecycle', 'email_lifecycle_url');`
+5. Teste: `select public.run_email_lifecycle();` e depois `select status_code, content from net._http_response order by created desc limit 1;`
+   (com o envio desligado, a resposta mostra `{"dry":true,"unconfirmed":N,"inactive":M}`).

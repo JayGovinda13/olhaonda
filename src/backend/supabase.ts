@@ -10,8 +10,8 @@ import { notifyAlertsChanged } from '../lib/alertsBus'
 import { claimFreshOAuthSignup } from '../lib/oauthSignup'
 import { pixel } from '../lib/pixel'
 import { firstTouch, utmMetadata } from '../lib/utm'
-import { TERMS_VERSION } from './types'
-import type { AdminOverview, AdminTraffic, AdminUserDetail, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
+import { EmailNotConfirmedError, TERMS_VERSION } from './types'
+import type { AdminEmailStats, AdminOverview, AdminTraffic, AdminUserDetail, AppNotification, Backend, Favorite, ForumCategory, Level, Modality, Photo, PhotoSession, Post, Profile, Purchase, Thread } from './types'
 import { sendAccessLink } from './otp'
 
 type Row = Record<string, unknown>
@@ -197,7 +197,10 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async signInWithPassword(email, password) {
         const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password })
-        if (error) throw new Error(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message)
+        if (error) {
+          if (error.code === 'email_not_confirmed' || error.message === 'Email not confirmed') throw new EmailNotConfirmedError()
+          throw new Error(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message)
+        }
       },
       async signUp(input) {
         const { data, error } = await sb.auth.signUp({
@@ -229,6 +232,15 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/redefinir-senha` })
         if (error && /rate|seconds|too many/i.test(error.message)) throw new Error('Aguarde um minuto para pedir outro link.')
         return {} // sempre a mesma resposta: não revela se o e-mail tem conta
+      },
+      async resendConfirmation(email) {
+        const { error } = await sb.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: `${location.origin}/` } })
+        if (error && /rate|seconds|too many/i.test(error.message)) throw new Error('Aguarde um minuto para pedir outro e-mail.')
+      },
+      async emailUnsubscribe(token) {
+        const { data, error } = await sb.rpc('email_unsubscribe', { token })
+        if (error) throw new Error('Não foi possível concluir agora. Tente de novo em instantes.')
+        return Boolean(data)
       },
       async touchSeen() {
         const { error } = await sb.rpc('touch_last_seen')
@@ -448,6 +460,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async traffic(days, env) {
         return check(await sb.rpc('admin_traffic', { p_days: days, p_env: env })) as AdminTraffic
+      },
+      async emailStats() {
+        return check(await sb.rpc('admin_email_stats')) as AdminEmailStats
       },
     },
 

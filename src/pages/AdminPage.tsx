@@ -5,7 +5,7 @@ import { Link as RouterLink, Navigate } from 'react-router'
 import { useAuth } from '../auth/context'
 import { TrafficPanel } from '../components/admin/TrafficPanel'
 import { UserDetailDialog } from '../components/admin/UserDetailDialog'
-import { backend, type AdminAction, type AdminContent, type AdminOverview, type AdminReport, type AdminUser } from '../backend'
+import { backend, type AdminAction, type AdminContent, type AdminEmailStats, type AdminOverview, type AdminReport, type AdminUser } from '../backend'
 import { ALL_SPOTS } from '../data/spots'
 import { usePageMeta } from '../lib/meta'
 import { dateTime, timeAgo } from '../lib/time'
@@ -186,6 +186,10 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
   const s = data.stats
   const [viewing, setViewing] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
+  const [mail, setMail] = useState<AdminEmailStats | null>(null)
+  useEffect(() => {
+    if (isAdmin) backend.admin.emailStats().then(setMail, () => setMail(null))
+  }, [isAdmin])
 
   const info = useMemo(() => {
     const since = (iso: string | null | undefined, days: number) => !!iso && now - new Date(iso).getTime() < days * DAY
@@ -244,6 +248,15 @@ function Summary({ data, go, isAdmin }: { data: AdminOverview; go: (t: TabKey) =
           <Tile label="Usaram em 7 dias" value={info.login7} hint={pct(info.login7, data.users.length) + ' das contas'} />
           <Tile label="Usaram em 30 dias" value={info.login30} hint={pct(info.login30, data.users.length) + ' das contas'} />
           <Tile label="Sumidas há 30+ dias" value={info.away30} hint="cadastro antigo e sem visita recente" />
+        </Group>
+      )}
+
+      {isAdmin && mail && (
+        <Group title="E-mails de volta" subtitle="Lembrete de confirmação e “volta pro mar”, nos últimos 30 dias">
+          <Tile label="Sem confirmar o e-mail" value={mail.unconfirmed} hint="contas no total" onClick={() => go('pessoas')} />
+          <Tile label="Lembretes enviados" value={mail.remindersSent30d} hint="link de confirmação de novo" />
+          <Tile label="Volta pro mar enviados" value={mail.comebacksSent30d} hint={`${mail.inactive30d.toLocaleString('pt-BR')} sumidas há 30+ dias`} />
+          <Tile label="Saíram da lista" value={mail.optedOut} hint="pelo link do e-mail" />
         </Group>
       )}
 

@@ -27,6 +27,7 @@ const MySpotsPage = lazy(() => import('./pages/MySpotsPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage'))
 
 // Rotas desligadas no ambiente (ex.: fórum e fotos em produção) nem entram no roteador.
 const routes: RouteObject[] = [
@@ -35,6 +36,7 @@ const routes: RouteObject[] = [
   { path: 'privacidade', element: <PrivacyPage /> },
   { path: 'sobre', element: <AboutPage /> },
   { path: 'regras', element: <RulesPage /> },
+  { path: 'descadastrar', element: <UnsubscribePage /> },
   { path: 'guia', element: <GuiaPage /> },
   { path: 'guia/:slug', element: <GuiaArtigoPage /> },
   ...(FEATURES.forum
